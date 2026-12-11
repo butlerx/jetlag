@@ -1,4 +1,4 @@
-use crate::{edition::use_edition, Route};
+use crate::{Route, edition::use_edition};
 use yew::prelude::*;
 use yew_router::prelude::*;
 

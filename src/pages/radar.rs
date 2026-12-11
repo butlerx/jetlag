@@ -1,7 +1,7 @@
 use crate::{
     components::{Cost, QuestionPage},
     constants,
-    edition::{use_edition, Edition},
+    edition::{Edition, use_edition},
 };
 use yew::prelude::*;
 

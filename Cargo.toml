@@ -1,7 +1,7 @@
 [package]
 name        = "jetlag"
 version     = "0.1.0"
-edition     = "2021"
+edition     = "2024"
 description = "An unofficial investigation book web app for tracking your notes and investigations while playing 'Jet Lag: The Game - Hide + Seek' home edition."
 readme      = "README.md"
 authors     = ["Cian Butler <butlerx@notthe.cloud>"]

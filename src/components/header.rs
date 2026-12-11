@@ -1,6 +1,6 @@
 use crate::{
     app::Route,
-    edition::{use_edition, Edition},
+    edition::{Edition, use_edition},
 };
 use yew::prelude::*;
 use yew_router::prelude::*;

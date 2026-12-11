@@ -1,13 +1,13 @@
 use crate::{
     components::use_error_reporter,
-    constants::{game_modes, Field, FieldKind, GameMode},
+    constants::{Field, FieldKind, GameMode, game_modes},
     edition::use_edition,
     storage::LocalStorage,
-    units::{use_units, Units},
+    units::{Units, use_units},
 };
 use std::time::Duration;
 use wasm_bindgen::{JsCast, JsValue};
-use web_sys::{window, Blob, HtmlAnchorElement, Url};
+use web_sys::{Blob, HtmlAnchorElement, Url, window};
 use yew::{
     platform::{spawn_local, time::sleep},
     prelude::*,

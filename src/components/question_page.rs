@@ -1,7 +1,7 @@
 use crate::{
     components::{Cost, GameInfo, PersistentCheckbox, PersistentInput, PersistentInputCustomLabel},
     constants::{Category, Field, FieldKind, GameMode},
-    units::{use_units, Units},
+    units::{Units, use_units},
 };
 use yew::prelude::*;
 
