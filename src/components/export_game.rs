@@ -3,6 +3,7 @@ use crate::{
     constants::{game_modes, Field, GameMode},
     edition::use_edition,
     storage::LocalStorage,
+    units::{use_units, Units},
 };
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{window, Blob, HtmlAnchorElement, Url};
@@ -11,11 +12,12 @@ use yew::prelude::*;
 #[function_component(ExportButton)]
 pub fn export_game() -> Html {
     let edition = use_edition();
+    let units = use_units();
     let errors = use_error_reporter();
     let onclick = {
         Callback::from(move |_| {
             let notes = game_modes(edition)
-                .filter_map(process_page)
+                .filter_map(|page| process_page(page, units))
                 .collect::<Vec<_>>()
                 .join("\n\n");
             if let Err(err) = download_markdown(&notes, "game-data.md") {
@@ -35,9 +37,9 @@ fn titleize(s: &str) -> String {
     }
 }
 
-fn process_page(page: &GameMode) -> Option<String> {
+fn process_page(page: &GameMode, units: Units) -> Option<String> {
     if page.title == "photos" {
-        return Some(process_photos_page(page));
+        return Some(process_photos_page(page, units));
     }
 
     let page_content = page
@@ -47,7 +49,7 @@ fn process_page(page: &GameMode) -> Option<String> {
             let fields = cat
                 .fields
                 .iter()
-                .filter_map(|field| process_field(field, page))
+                .filter_map(|field| process_field(field, page, units))
                 .collect::<Vec<_>>()
                 .join("\n\n");
             if fields.is_empty() {
@@ -66,7 +68,7 @@ fn process_page(page: &GameMode) -> Option<String> {
     }
 }
 
-fn process_photos_page(page: &GameMode) -> String {
+fn process_photos_page(page: &GameMode, units: Units) -> String {
     let list = page
         .categories
         .iter()
@@ -82,7 +84,7 @@ fn process_photos_page(page: &GameMode) -> String {
                     } else {
                         " "
                     };
-                    format!("- [{}] {}", done, field.label)
+                    format!("- [{done}] {}", field.label(units))
                 })
                 .collect::<Vec<_>>()
                 .join("\n");
@@ -94,20 +96,15 @@ fn process_photos_page(page: &GameMode) -> String {
     format!("# {}\n\n{}", titleize(page.title), list)
 }
 
-fn process_field(field: &Field, page: &GameMode) -> Option<String> {
+fn process_field(field: &Field, page: &GameMode, units: Units) -> Option<String> {
+    let label = field.label(units);
     let key = page.storage_key(field.id);
     let value = LocalStorage::get(&key)?;
     if field.id == "choose" {
-        let label_key = format!("{key}.label");
-        let label = LocalStorage::get(&label_key);
-        Some(format!(
-            "### {}: {}\n\n{}",
-            field.label,
-            label.unwrap_or_default(),
-            value
-        ))
+        let custom_label = LocalStorage::get(format!("{key}.label")).unwrap_or_default();
+        Some(format!("### {label}: {custom_label}\n\n{value}"))
     } else {
-        Some(format!("### {}\n\n{}", field.label, value))
+        Some(format!("### {label}\n\n{value}"))
     }
 }
 
