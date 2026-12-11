@@ -100,6 +100,15 @@ pub fn app() -> Html {
         let error = error.setter();
         Callback::from(move |()| error.set(None))
     };
+    {
+        // The one place settings are saved, whichever control changed them.
+        let reporter = reporter.clone();
+        use_effect_with(*settings, move |settings| {
+            if let Err(err) = settings.save() {
+                reporter.report(format!("Couldn't save your settings: {err}"));
+            }
+        });
+    }
     html! {
         <ContextProvider<ErrorReporter> context={reporter}>
             <ContextProvider<SettingsContext> context={settings}>

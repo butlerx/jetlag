@@ -1,4 +1,4 @@
-use crate::{edition::Edition, units::Units};
+use crate::{edition::Edition, storage::StorageError, units::Units};
 use yew::prelude::*;
 
 /// Every user preference, shared through one context. Each preference is
@@ -15,6 +15,11 @@ impl Settings {
             units: Units::load(),
             edition: Edition::load(),
         }
+    }
+
+    pub fn save(self) -> Result<(), StorageError> {
+        self.units.save()?;
+        self.edition.save()
     }
 }
 
