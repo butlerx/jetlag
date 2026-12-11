@@ -11,7 +11,7 @@ pub struct PersistentCheckboxProps {
 
 #[function_component(PersistentCheckbox)]
 pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
-    let initial_checked = LocalStorage::get(&props.id).is_ok_and(|val| val == "true");
+    let initial_checked = LocalStorage::get(&props.id).is_some_and(|val| val == "true");
 
     let checked = use_state(|| initial_checked);
 
@@ -20,7 +20,7 @@ pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
         let storage_key = props.id.clone();
         Callback::from(move |_: MouseEvent| {
             let new_value = !*checked;
-            if let Err(err) = LocalStorage::set(&storage_key, &new_value.to_string().into()) {
+            if let Err(err) = LocalStorage::set(&storage_key, &new_value.to_string()) {
                 log::error!("failed to save {storage_key}: {err}");
             }
             checked.set(new_value);

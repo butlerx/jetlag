@@ -1,3 +1,4 @@
+use crate::storage::{LocalStorage, StorageError};
 use std::fmt;
 use yew::hook;
 
@@ -20,23 +21,15 @@ impl Edition {
         }
     }
 
-    fn storage() -> Option<web_sys::Storage> {
-        web_sys::window()?.local_storage().ok()?
-    }
-
     pub fn load() -> Self {
-        match Self::storage().and_then(|s| s.get_item(STORAGE_KEY).ok().flatten()) {
-            Some(v) if v == "expert" => Edition::Expert,
+        match LocalStorage::get_raw(STORAGE_KEY).as_deref() {
+            Some("expert") => Edition::Expert,
             _ => Edition::Standard,
         }
     }
 
-    pub fn save(self) {
-        if let Some(storage) = Self::storage() {
-            if let Err(err) = storage.set_item(STORAGE_KEY, self.as_str()) {
-                log::error!("failed to save {STORAGE_KEY}: {err:?}");
-            }
-        }
+    pub fn save(self) -> Result<(), StorageError> {
+        LocalStorage::set_raw(STORAGE_KEY, self.as_str())
     }
 }
 

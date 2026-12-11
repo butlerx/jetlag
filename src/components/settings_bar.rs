@@ -1,6 +1,7 @@
 use crate::{
     edition::Edition,
     settings::{Settings, SettingsContext},
+    storage::StorageError,
     units::Units,
 };
 use std::fmt::Display;
@@ -13,7 +14,7 @@ fn toggle<T>(
     options: [T; 2],
     current: T,
     apply: fn(Settings, T) -> Settings,
-    save: fn(T),
+    save: fn(T) -> Result<(), StorageError>,
 ) -> Html
 where
     T: Copy + PartialEq + Display + 'static,
@@ -22,7 +23,9 @@ where
         let settings = settings.clone();
         let active = current == option;
         let onclick = Callback::from(move |_: MouseEvent| {
-            save(option);
+            if let Err(err) = save(option) {
+                log::error!("failed to save {aria_label}: {err}");
+            }
             settings.set(apply(*settings, option));
         });
         html! {

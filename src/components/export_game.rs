@@ -74,7 +74,7 @@ fn process_photos_page(page: &GameMode) -> String {
                 .iter()
                 .map(|field| {
                     let key = page.storage_key(field.id);
-                    let value = LocalStorage::get(&key).ok();
+                    let value = LocalStorage::get(&key);
                     let done = if value.as_deref() == Some("true") {
                         "x"
                     } else {
@@ -94,11 +94,10 @@ fn process_photos_page(page: &GameMode) -> String {
 
 fn process_field(field: &Field, page: &GameMode) -> Option<String> {
     let key = page.storage_key(field.id);
-    let value = LocalStorage::get(&key).ok();
-    let value = value?;
+    let value = LocalStorage::get(&key)?;
     if field.id == "choose" {
         let label_key = format!("{key}.label");
-        let label = LocalStorage::get(&label_key).ok();
+        let label = LocalStorage::get(&label_key);
         Some(format!(
             "### {}: {}\n\n{}",
             field.label,

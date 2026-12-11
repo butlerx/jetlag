@@ -15,7 +15,9 @@ pub fn clear_game() -> Html {
     let confirm_clear = {
         let show_modal = show_modal.clone();
         Callback::from(move |_| {
-            LocalStorage::clear();
+            if let Err(err) = LocalStorage::clear() {
+                log::error!("failed to clear game: {err}");
+            }
             if let Err(err) = window()
                 .ok_or_else(|| JsValue::from_str("no global `window` exists"))
                 .and_then(|w| w.location().reload())
