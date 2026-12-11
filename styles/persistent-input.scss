@@ -7,7 +7,7 @@
 }
 
 .item-row:hover {
-  background-color: rgba(52, 152, 219, 0.05);
+  background-color: rgba(var(--jetlag-secondary-rgb), 0.05);
   border-radius: 6px;
 }
 
@@ -45,7 +45,7 @@ input[type='text'].label-input {
 input[type='text'].value-input {
   width: 70%;
   border-radius: 4px;
-  border: 2px solid rgba(52, 152, 219, 0.3);
+  border: 2px solid rgba(var(--jetlag-secondary-rgb), 0.3);
   color: var(--jetlag-text);
   padding: 8px 10px;
   transition: all 0.3s ease;
@@ -57,7 +57,7 @@ input {
 
 input[type='text'] {
   border-radius: 4px;
-  border: 2px solid rgba(52, 152, 219, 0.3);
+  border: 2px solid rgba(var(--jetlag-secondary-rgb), 0.3);
   color: var(--jetlag-text);
   padding: 8px 10px;
   transition: all 0.3s ease;
@@ -70,7 +70,7 @@ input[type='text']:hover {
 
 input[type='text']:focus {
   border-color: var(--jetlag-primary);
-  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+  box-shadow: 0 0 0 3px rgba(var(--jetlag-primary-rgb), 0.2);
   outline: none;
   transform: translateY(-2px);
 }

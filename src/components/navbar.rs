@@ -1,24 +1,11 @@
-use crate::Route;
+use crate::{edition::use_edition, Route};
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-const TABS: [Route; 6] = [
-    Route::Matching,
-    Route::Measuring,
-    Route::Thermo,
-    Route::Radar,
-    Route::Tentacles,
-    Route::Photographic,
-];
-
-fn render_tab_options(active_route: &Route) -> Html {
-    TABS.iter()
+fn render_tab_options(tabs: &[Route], active_route: &Route, class: &'static str) -> Html {
+    tabs.iter()
         .map(|route| {
-            let tab_class = if route == active_route {
-                "tab active"
-            } else {
-                "tab"
-            };
+            let tab_class = classes!(class, (route == active_route).then_some("active"));
             html! {
                 <Link<Route> classes={tab_class} to={route.clone()}>
                     { route.to_string() }
@@ -30,12 +17,19 @@ fn render_tab_options(active_route: &Route) -> Html {
 
 #[function_component(Navbar)]
 pub fn navbar() -> Html {
-    let active_route = match use_location() {
-        Some(location) => Route::recognize(location.path()).unwrap_or(Route::Matching),
-        None => Route::Matching,
-    };
+    let tabs = Route::tabs(use_edition());
+    // `use_route` strips the `/jetlag` base path; `Route::recognize` on the raw
+    // location path does not, so no tab would ever match.
+    let active_route = use_route::<Route>()
+        .filter(|route| tabs.contains(route))
+        .unwrap_or_else(|| tabs[0].clone());
 
     let mobile_menu_open = use_state(|| false);
+    {
+        // Close the mobile menu once a tab has been picked.
+        let mobile_menu_open = mobile_menu_open.clone();
+        use_effect_with(active_route.clone(), move |_| mobile_menu_open.set(false));
+    }
     let toggle_mobile_menu = {
         let mobile_menu_open = mobile_menu_open.clone();
         Callback::from(move |_| mobile_menu_open.set(!*mobile_menu_open))
@@ -48,10 +42,12 @@ pub fn navbar() -> Html {
                     { format!("{active_route} ▼") }
                 </div>
                 if *mobile_menu_open {
-                    <div class="mobile-menu">{ render_tab_options(&active_route) }</div>
+                    <div class="mobile-menu">
+                        { render_tab_options(tabs, &active_route, "tab-option") }
+                    </div>
                 }
             </div>
-            <div class="tabs">{ render_tab_options(&active_route) }</div>
+            <div class="tabs">{ render_tab_options(tabs, &active_route, "tab") }</div>
         </div>
     }
 }

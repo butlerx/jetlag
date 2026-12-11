@@ -44,10 +44,10 @@
 }
 
 .maps-label {
-  background-color: #f6ad55;
+  background-color: var(--jetlag-badge);
   border-radius: 15px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  color: #2d3748;
+  color: var(--jetlag-badge-text);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 1px;
@@ -103,4 +103,16 @@
   .header {
     font-size: 16px;
   }
+}
+
+.expert-badge {
+  background-color: var(--jetlag-primary);
+  border-radius: 4px;
+  color: white;
+  font-size: 0.5em;
+  letter-spacing: 1px;
+  margin-left: 0.6em;
+  padding: 3px 8px;
+  text-transform: uppercase;
+  vertical-align: middle;
 }

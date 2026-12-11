@@ -21,6 +21,8 @@ struct Category {
 #[derive(Debug, Serialize, Deserialize, Clone)]
 struct GameMode {
     title: String,
+    #[serde(default)]
+    expert: bool,
     categories: Vec<Category>,
 }
 
@@ -78,8 +80,9 @@ fn generate_game_mode(game_mode: &GameMode) -> String {
         .collect::<String>();
 
     format!(
-        "GameMode {{ title: \"{}\", categories: &[{}], }},",
+        "GameMode {{ title: \"{}\", expert: {}, categories: &[{}], }},",
         escape_string(&game_mode.title),
+        game_mode.expert,
         categories_content
     )
 }
@@ -122,15 +125,22 @@ fn generate_helper_functions(config: &GameModesConfig) -> String {
 }
 
 fn generate_helper_function(game_mode: &GameMode) -> String {
-    let function_name = format!("{}_mode", game_mode.title.replace('-', "_"));
+    let (prefix, expert_check) = if game_mode.expert {
+        ("expert_", "gm.expert")
+    } else {
+        ("", "!gm.expert")
+    };
+    let function_name = format!("{prefix}{}_mode", game_mode.title.replace('-', "_"));
     format!(
         "pub fn {} () -> &'static GameMode {{
-    GAME_MODES.iter().find(|gm| gm.title == \"{}\").expect(\"{} mode not found\")
+    GAME_MODES.iter().find(|gm| gm.title == \"{}\" && {}).expect(\"{}{} mode not found\")
 }}
 
 ",
         function_name,
         escape_string(&game_mode.title),
+        expert_check,
+        prefix,
         game_mode.title
     )
 }

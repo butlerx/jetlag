@@ -29,3 +29,15 @@
   background-color: var(--jetlag-primary);
   color: white;
 }
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.settings-row .units-toggle {
+  margin-bottom: 0;
+}

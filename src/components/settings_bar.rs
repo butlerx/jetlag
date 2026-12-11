@@ -1,0 +1,65 @@
+use crate::{
+    edition::Edition,
+    settings::{Settings, SettingsContext},
+    units::Units,
+};
+use std::fmt::Display;
+use yew::prelude::*;
+
+/// A segmented button group for one setting.
+fn toggle<T>(
+    settings: &SettingsContext,
+    aria_label: &'static str,
+    options: [T; 2],
+    current: T,
+    apply: fn(Settings, T) -> Settings,
+    save: fn(T),
+) -> Html
+where
+    T: Copy + PartialEq + Display + 'static,
+{
+    let buttons = options.into_iter().map(|option| {
+        let settings = settings.clone();
+        let active = current == option;
+        let onclick = Callback::from(move |_: MouseEvent| {
+            save(option);
+            settings.set(apply(*settings, option));
+        });
+        html! {
+            <button
+                type="button"
+                class={classes!("units-option", active.then_some("active"))}
+                aria-pressed={active.to_string()}
+                {onclick}
+            >
+                { option.to_string() }
+            </button>
+        }
+    });
+    html! { <div class="units-toggle" role="group" aria-label={aria_label}>{ for buttons }</div> }
+}
+
+#[function_component(SettingsBar)]
+pub fn settings_bar() -> Html {
+    let settings = use_context::<SettingsContext>().expect("SettingsContext not provided");
+    html! {
+        <div class="settings-row">
+            { toggle(
+                &settings,
+                "Game edition",
+                [Edition::Standard, Edition::Expert],
+                settings.edition,
+                |s, edition| Settings { edition, ..s },
+                Edition::save,
+            ) }
+            { toggle(
+                &settings,
+                "Distance units",
+                [Units::Imperial, Units::Metric],
+                settings.units,
+                |s, units| Settings { units, ..s },
+                Units::save,
+            ) }
+        </div>
+    }
+}

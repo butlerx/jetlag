@@ -1,21 +1,20 @@
-use crate::{components::PersistentInput, constants, units::use_units};
+use crate::{
+    components::{Cost, GameInfo, PersistentInput},
+    constants,
+    units::use_units,
+};
 use yew::prelude::*;
 
 #[function_component(Tentacles)]
 pub fn tentacles_mode() -> Html {
     let units = use_units();
-    let constants::GameMode { title, categories } = constants::tentacles_mode();
+    let mode = constants::tentacles_mode();
 
     html! {
         <div class="game-page">
             <div class="game-header">
-                <div class="game-title">{ title }</div>
-                <div class="game-info">
-                    { "Cost: " }
-                    <span>{ "Draw 4, Pick 2" }</span>
-                    { " Time: " }
-                    <span>{ "5 Minutes" }</span>
-                </div>
+                <div class="game-title">{ mode.title }</div>
+                <GameInfo cost={Cost::Flat("Draw 4, Pick 2")} time={vec!["5 Minutes".into()]} />
             </div>
             <div class="game-question">
                 { "Of all the " }
@@ -29,17 +28,14 @@ pub fn tentacles_mode() -> Html {
                     { ")" }
                 </div>
             </div>
-            { for categories.iter().map(|cat| html! {
+            { for mode.categories.iter().map(|cat| html! {
                 <div class="category">
                     <div class="category-title">
                         { cat.title }{ ": " }
                         <span>{ cat.distance(units).unwrap_or_default() }</span>
                     </div>
                     { for cat.fields.iter().map(|item| html! {
-                        <PersistentInput
-                            id={format!("{}.{}", title, item.id)}
-                            label={ item.label(units) }
-                        />
+                        <PersistentInput id={mode.storage_key(item.id)} label={ item.label(units) } />
                     }) }
                 </div>
             }) }

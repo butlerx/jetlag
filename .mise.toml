@@ -33,15 +33,15 @@ usage       = 'arg "<public_url>" var=#true help="Public URL for the built asset
 run         = "trunk build --release --public-url /${usage_public_url}"
 alias       = "b"
 sources     = [
+  "src/**/*.rs",
+  "static/**/*",
+  "styles/**/*.scss",
   "Cargo.lock",
   "Cargo.toml",
   "build.rs",
   "game_modes.toml",
   "index.html",
   "index.scss",
-  "src/**/*.rs",
-  "static/**/*",
-  "styles/**/*.scss",
 ]
 outputs     = ["dist/"]
 
@@ -50,7 +50,13 @@ description = "Run tests"
 usage       = 'arg "[args]" var=#true help="Additional arguments passed to cargo test"'
 run         = "cargo test --all-features ${usage_args:-}"
 alias       = "t"
-sources     = ["Cargo.lock", "Cargo.toml", "build.rs", "game_modes.toml", "src/**/*.rs"]
+sources     = [
+  "src/**/*.rs",
+  "Cargo.lock",
+  "Cargo.toml",
+  "build.rs",
+  "game_modes.toml",
+]
 
 [tasks.lint]
 description = "prek: rustfmt, clippy, yew-fmt, tombi, yamlfmt, actionlint, zizmor"

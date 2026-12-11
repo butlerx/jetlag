@@ -1,4 +1,4 @@
-use crate::units::Units;
+use crate::{edition::Edition, units::Units};
 
 #[derive(Debug)]
 pub struct Field {
@@ -48,12 +48,33 @@ impl Category {
 #[derive(Debug)]
 pub struct GameMode {
     pub title: &'static str,
+    pub expert: bool,
     pub categories: &'static [Category],
+}
+
+impl GameMode {
+    pub fn edition(&self) -> Edition {
+        if self.expert {
+            Edition::Expert
+        } else {
+            Edition::Standard
+        }
+    }
+
+    /// Local storage key for one of this mode's fields. Expert notes live under
+    /// their own prefix so they never collide with the standard book's.
+    pub fn storage_key(&self, field_id: &str) -> String {
+        match self.edition() {
+            Edition::Standard => format!("{}.{field_id}", self.title),
+            Edition::Expert => format!("expert.{}.{field_id}", self.title),
+        }
+    }
 }
 
 // Include the generated game modes from build.rs
 include!(concat!(env!("GAME_MODES_FILE")));
 
-pub fn get_game_modes() -> &'static [GameMode] {
-    GAME_MODES
+/// Game modes that belong to the given edition, in book order.
+pub fn game_modes(edition: Edition) -> impl Iterator<Item = &'static GameMode> {
+    GAME_MODES.iter().filter(move |gm| gm.edition() == edition)
 }

@@ -1,6 +1,6 @@
 use std::fmt;
 use wasm_bindgen::UnwrapThrowExt;
-use yew::prelude::*;
+use yew::hook;
 
 /// Stored outside the `gameNotes.` prefix so "Clear Game" keeps the preference.
 const STORAGE_KEY: &str = "settings.units";
@@ -49,10 +49,8 @@ impl fmt::Display for Units {
     }
 }
 
-pub type UnitsContext = UseStateHandle<Units>;
-
 /// Current unit preference. Falls back to imperial outside a provider.
 #[hook]
 pub fn use_units() -> Units {
-    use_context::<UnitsContext>().map_or_else(Units::default, |ctx| *ctx)
+    crate::settings::use_settings().units
 }

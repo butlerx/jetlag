@@ -10,9 +10,9 @@
 }
 
 .tab {
+  border: 1px solid transparent;
   border-bottom: none;
   border-radius: 6px 6px 0 0;
-  border: 1px solid transparent;
   color: var(--jetlag-dark);
   cursor: pointer;
   font-size: 0.9em;
@@ -22,7 +22,10 @@
   padding: 10px 15px;
   text-decoration: none;
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
   flex-grow: 1;
   text-align: center;
 }
@@ -36,9 +39,8 @@
 }
 
 .tab:hover:not(.active) {
-  background-color: rgba(231, 76, 60, 0.1);
-  border-color: rgba(231, 76, 60, 0.3);
-  transform: translateY(-2px);
+  background-color: rgba(var(--jetlag-primary-rgb), 0.1);
+  border-color: rgba(var(--jetlag-primary-rgb), 0.3);
 }
 
 .tab:nth-child(2n) {
@@ -51,8 +53,8 @@
 }
 
 .tab:nth-child(2n):hover:not(.active) {
-  background-color: rgba(52, 152, 219, 0.1);
-  border-color: rgba(52, 152, 219, 0.3);
+  background-color: rgba(var(--jetlag-secondary-rgb), 0.1);
+  border-color: rgba(var(--jetlag-secondary-rgb), 0.3);
 }
 
 .mobile-selector {
@@ -111,4 +113,13 @@
     font-size: 0.8em;
     padding: 8px 10px;
   }
+}
+
+.tab-option {
+  color: var(--jetlag-dark);
+  text-decoration: none;
+}
+
+.tab-option.active {
+  font-weight: 700;
 }

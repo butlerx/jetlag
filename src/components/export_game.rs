@@ -1,5 +1,6 @@
 use crate::{
-    constants::{get_game_modes, Field, GameMode},
+    constants::{game_modes, Field, GameMode},
+    edition::use_edition,
     storage::LocalStorage,
 };
 use wasm_bindgen::{JsCast, JsValue};
@@ -8,10 +9,10 @@ use yew::prelude::*;
 
 #[function_component(ExportButton)]
 pub fn export_game() -> Html {
+    let edition = use_edition();
     let onclick = {
         Callback::from(move |_| {
-            let notes = get_game_modes()
-                .iter()
+            let notes = game_modes(edition)
                 .filter_map(process_page)
                 .collect::<Vec<_>>()
                 .join("\n\n");
@@ -44,7 +45,7 @@ fn process_page(page: &GameMode) -> Option<String> {
             let fields = cat
                 .fields
                 .iter()
-                .filter_map(|field| process_field(field, page.title))
+                .filter_map(|field| process_field(field, page))
                 .collect::<Vec<_>>()
                 .join("\n\n");
             if fields.is_empty() {
@@ -72,7 +73,7 @@ fn process_photos_page(page: &GameMode) -> String {
                 .fields
                 .iter()
                 .map(|field| {
-                    let key = format!("{}.{}", page.title, field.id);
+                    let key = page.storage_key(field.id);
                     let value = LocalStorage::get(&key).ok();
                     let done = if value.as_deref() == Some("true") {
                         "x"
@@ -91,12 +92,12 @@ fn process_photos_page(page: &GameMode) -> String {
     format!("# {}\n\n{}", titleize(page.title), list)
 }
 
-fn process_field(field: &Field, title: &str) -> Option<String> {
-    let key = format!("{}.{}", title, field.id);
+fn process_field(field: &Field, page: &GameMode) -> Option<String> {
+    let key = page.storage_key(field.id);
     let value = LocalStorage::get(&key).ok();
     let value = value?;
-    if title == "radar" && field.id == "choose" {
-        let label_key = format!("{}.{}.label", title, field.id);
+    if field.id == "choose" {
+        let label_key = format!("{key}.label");
         let label = LocalStorage::get(&label_key).ok();
         Some(format!(
             "### {}: {}\n\n{}",

@@ -2,7 +2,9 @@
 mod app;
 mod components;
 mod constants;
+mod edition;
 mod pages;
+mod settings;
 mod storage;
 mod units;
 

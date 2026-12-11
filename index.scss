@@ -9,6 +9,26 @@
   --jetlag-success: #2ecc71; /* Green for success messages */
   --jetlag-warning: #f39c12; /* Orange for warnings */
   --jetlag-danger: #c0392b; /* Dark red for danger/errors */
+  --jetlag-primary-rgb: 231, 76, 60; /* --jetlag-primary, for translucent tints */
+  --jetlag-secondary-rgb: 52, 152, 219; /* --jetlag-secondary, for translucent tints */
+  --jetlag-badge: #f6ad55; /* "The Game" sticker on the logo */
+  --jetlag-badge-text: #2d3748;
+}
+
+/* Expert Mode: the yellow, red and charcoal of the expert investigation book */
+:root:has(main.expert) {
+  --jetlag-primary: #d8332c;
+  --jetlag-secondary: #3b3b3b;
+  --jetlag-accent: #f3b82f;
+  --jetlag-dark: #1f2433;
+  --jetlag-primary-rgb: 216, 51, 44;
+  --jetlag-secondary-rgb: 59, 59, 59;
+  --jetlag-badge: #d8332c;
+  --jetlag-badge-text: #fff;
+}
+
+:root:has(main.expert) body {
+  background-color: var(--jetlag-accent);
 }
 
 body {

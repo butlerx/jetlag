@@ -433,3 +433,354 @@ description = "Max 3x zoom. Must include either both sides of body of water or t
 id          = "five-buildings"
 label       = "🏙️ Five Buildings"
 description = "Must include bottom and up to four stories."
+
+# ---------------------------------------------------------------------------
+# Expert Mode
+# ---------------------------------------------------------------------------
+
+[[game_modes]]
+title  = "photos"
+expert = true
+
+[[game_modes.categories]]
+title = "All Games"
+
+[[game_modes.categories.fields]]
+id          = "sky-timelapse"
+label       = "☁️ Timelapse of the Sky"
+description = "Frame must be 75% sky. 5 minute timelapse. 0.5x lens."
+
+[[game_modes.categories.fields]]
+id          = "nearest-street"
+label       = "🛣️ Nearest Street"
+description = "Include both sides of street."
+
+[[game_modes.categories.fields]]
+id          = "selfie-above"
+label       = "🤳 A Selfie From Above"
+description = "Hold out arm directly above you, shoot with phone parallel to the ground. Default lens."
+
+[[game_modes.categories.fields]]
+id          = "three-trees"
+label       = "🌳 Three Trees Nearest to Your Station"
+description = "Shoot from any entrance. Include full tree. May take multiple photos."
+
+[[game_modes.categories.fields]]
+id          = "selfie-front"
+label       = "🤳 A Selfie In Front"
+description = "Hold out arm directly in front of you, shoot with phone perpendicular to the ground. Default lens."
+
+[[game_modes.categories.fields]]
+id          = "selfie-below"
+label       = "🤳 A Selfie From Below"
+description = "Hold out arm directly below on ground, shoot with phone parallel to the ground. Default lens. You can't take up more than 20% of frame."
+
+[[game_modes.categories.fields]]
+id          = "tallest-structure"
+label       = "🏙️ Tallest Structure in Your Current Sightline"
+description = "Tallest from your sightline/perspective. Include top of structure in top ⅓ of frame, and full width."
+
+[[game_modes.categories.fields]]
+id          = "tallest-building-from-station"
+label       = "🏢 Tallest Building Above Three Stories Visible From Station"
+description = "Shoot from any entrance. Tallest from your sightline/perspective. Include roof, full width, top of building in top ⅓ of frame."
+
+[[game_modes.categories.fields]]
+id          = "random-location"
+label       = "🎲 A Random Location"
+description = "Go to a random location facing a random direction. (For instructions, see the notebook.)"
+
+[[game_modes.categories.fields]]
+id          = "building-from-station"
+label       = "🚉 Any Building Visible From Your Station"
+description = "Shoot from any entrance. Must include bottom, full width, and up to four stories."
+
+[[game_modes.categories]]
+title = "Add for Medium"
+
+[[game_modes.categories.fields]]
+id          = "widest-street"
+label       = "🛣️ Widest Street"
+description = "Shoot across street, perpendicular to the ground, eye level. Use 0.5x lens."
+
+[[game_modes.categories.fields]]
+id          = "station-platform"
+label       = "🚆 Transit Station Platform"
+description = "Shoot perpendicular to ground at eye level. Max 2x zoom."
+
+[[game_modes.categories.fields]]
+id          = "roundabout"
+label       = "🔄 A Roundabout"
+description = "Shoot anywhere on roundabout perimeter facing roundabout's center. 0.5x lens."
+
+[[game_modes.categories.fields]]
+id          = "coastline"
+label       = "🏖️ Coastline"
+description = "Must include where water touches land and horizon if possible. Max 3x zoom."
+
+[[game_modes.categories.fields]]
+id          = "inland-body-of-water"
+label       = "💧 Largest Inland Body of Water"
+description = "Must include either both sides of water or horizon. Max 3x zoom."
+
+[[game_modes.categories.fields]]
+id          = "three-buildings"
+label       = "🏘️ Three Buildings Visible From Your Station"
+description = "Shoot from any station entrance. Must include bottom, full width and up to four stories."
+
+[[game_modes.categories]]
+title = "Add for Large"
+
+[[game_modes.categories.fields]]
+id          = "station-interior"
+label       = "🚉 Your Station's Interior"
+description = "Include as much of largest interior space as possible. 0.5x lens."
+
+[[game_modes.categories.fields]]
+id          = "sports-field"
+label       = "🏟️ A Sports Field"
+description = "Shoot from field edge, shoot towards center. Default lens."
+
+[[game_modes.categories.fields]]
+id          = "every-rail-stop"
+label       = "🚏 Every Rail Stop in Your Zone Apart From Your Station"
+description = "Shoot each station's entrance, showing some doorframe or opening."
+
+[[game_modes.categories.fields]]
+id          = "tallest-mountain"
+label       = "⛰️ Tallest Mountain Visible From Your Station"
+description = "Shoot from any entrance. Tallest from your sightline/perspective. Max 3x zoom. Top of mountain must be in top ⅓ of frame."
+
+[[game_modes]]
+title  = "weather"
+expert = true
+
+[[game_modes.categories]]
+title = "All Games"
+
+[[game_modes.categories.fields]]
+id    = "temperature"
+label = "🌡️ Temperature"
+
+[[game_modes.categories.fields]]
+id    = "humidity"
+label = "💧 Humidity"
+
+[[game_modes.categories.fields]]
+id    = "wind-speed"
+label = "💨 Wind Speed"
+
+[[game_modes.categories.fields]]
+id    = "chance-of-rain"
+label = "🌧️ Chance of Rain"
+
+[[game_modes.categories.fields]]
+id    = "air-quality"
+label = "🏭 Air Quality"
+
+[[game_modes]]
+title  = "thermometer"
+expert = true
+
+[[game_modes.categories]]
+title = "Small Games"
+
+[[game_modes.categories.fields]]
+id           = "small-two-miles"
+label        = "🔥 2 Miles"
+label_metric = "🔥 3 km"
+
+[[game_modes.categories.fields]]
+id           = "small-five-miles"
+label        = "🔥 5 Miles"
+label_metric = "🔥 10 km"
+
+[[game_modes.categories]]
+title = "Medium Games"
+
+[[game_modes.categories.fields]]
+id           = "medium-five-miles"
+label        = "🌡️ 5 Miles"
+label_metric = "🌡️ 10 km"
+
+[[game_modes.categories.fields]]
+id           = "medium-ten-miles"
+label        = "🌡️ 10 Miles"
+label_metric = "🌡️ 15 km"
+
+[[game_modes.categories]]
+title = "Large Games"
+
+[[game_modes.categories.fields]]
+id           = "large-twenty-five-miles"
+label        = "❄️ 25 Miles"
+label_metric = "❄️ 40 km"
+
+[[game_modes.categories.fields]]
+id           = "large-fifty-miles"
+label        = "❄️ 50 Miles"
+label_metric = "❄️ 80 km"
+
+[[game_modes]]
+title  = "matching"
+expert = true
+
+[[game_modes.categories]]
+title = "Administrative Divisions"
+
+[[game_modes.categories.fields]]
+id    = "admin-div-1"
+label = "🗺️ 1st Admin. Division"
+
+[[game_modes.categories.fields]]
+id    = "admin-div-2"
+label = "📍 2nd Admin. Division"
+
+[[game_modes.categories.fields]]
+id    = "admin-div-3"
+label = "🏙️ 3rd Admin. Division"
+
+[[game_modes.categories.fields]]
+id    = "admin-div-4"
+label = "🏘️ 4th Admin. Division"
+
+[[game_modes.categories.fields]]
+id    = "foreign-country"
+label = "🌍 Foreign Country"
+
+[[game_modes.categories.fields]]
+id    = "major-city"
+label = "🌆 Major City"
+
+[[game_modes.categories]]
+title = "Natural"
+
+[[game_modes.categories.fields]]
+id    = "landmass"
+label = "🏝️ Landmass"
+
+[[game_modes.categories.fields]]
+id    = "elevation-band"
+label = "⛰️ Elevation Band"
+
+[[game_modes.categories.fields]]
+id    = "terrestrial-ecoregion"
+label = "🌿 Terrestrial Ecoregion"
+
+[[game_modes.categories.fields]]
+id    = "major-body-of-water"
+label = "🌊 Major Ext. Body of Water"
+
+[[game_modes.categories]]
+title = "Transit"
+
+[[game_modes.categories.fields]]
+id    = "commercial-airport"
+label = "✈️ Commercial Airport"
+
+[[game_modes.categories.fields]]
+id    = "transit-line"
+label = "🚆 Transit Line"
+
+[[game_modes.categories]]
+title = "Coordinates"
+
+[[game_modes.categories.fields]]
+id    = "degree-of-latitude"
+label = "↕️ Degree of Latitude"
+
+[[game_modes.categories.fields]]
+id    = "degree-of-longitude"
+label = "↔️ Degree of Longitude"
+
+[[game_modes.categories]]
+title = "Places of Interest"
+
+[[game_modes.categories.fields]]
+id    = "park"
+label = "🌳 Park"
+
+[[game_modes.categories.fields]]
+id    = "movie-theater"
+label = "🎬 Movie Theater"
+
+[[game_modes.categories.fields]]
+id    = "zoo-or-aquarium"
+label = "🦁 Zoo or Aquarium"
+
+[[game_modes.categories.fields]]
+id    = "golf-course"
+label = "⛳ Golf Course"
+
+[[game_modes.categories.fields]]
+id    = "museum"
+label = "🏛️ Museum"
+
+[[game_modes.categories]]
+title = "Public Utilities"
+
+[[game_modes.categories.fields]]
+id    = "hospital"
+label = "🏥 Hospital"
+
+[[game_modes.categories.fields]]
+id    = "library"
+label = "📚 Library"
+
+[[game_modes]]
+title  = "radar"
+expert = true
+
+[[game_modes.categories]]
+title = "All Games"
+
+[[game_modes.categories.fields]]
+id           = "quarter-mile"
+label        = "📍 ¼ Mile"
+label_metric = "📍 500 m"
+
+[[game_modes.categories]]
+title = "Small & Medium Games"
+
+[[game_modes.categories.fields]]
+id           = "half-mile"
+label        = "📍 ½ Mile"
+label_metric = "📍 1 km"
+
+[[game_modes.categories.fields]]
+id           = "one-mile"
+label        = "📍 1 Mile"
+label_metric = "📍 2 km"
+
+[[game_modes.categories.fields]]
+id           = "three-miles"
+label        = "📍 3 Miles"
+label_metric = "📍 5 km"
+
+[[game_modes.categories.fields]]
+id           = "five-miles"
+label        = "📍 5 Miles"
+label_metric = "📍 10 km"
+
+[[game_modes.categories]]
+title = "Large Games"
+
+[[game_modes.categories.fields]]
+id           = "large-five-miles"
+label        = "🔍 5 Miles"
+label_metric = "🔍 10 km"
+
+[[game_modes.categories.fields]]
+id           = "large-ten-miles"
+label        = "🔍 10 Miles"
+label_metric = "🔍 15 km"
+
+[[game_modes.categories.fields]]
+id           = "large-twenty-five-miles"
+label        = "🌐 25 Miles"
+label_metric = "🌐 40 km"
+
+[[game_modes.categories.fields]]
+id           = "large-fifty-miles"
+label        = "🌐 50 Miles"
+label_metric = "🌐 80 km"
