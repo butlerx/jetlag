@@ -1,6 +1,6 @@
 use crate::{
     components::use_error_reporter,
-    constants::{game_modes, Field, GameMode},
+    constants::{game_modes, Field, FieldKind, GameMode},
     edition::use_edition,
     storage::LocalStorage,
     units::{use_units, Units},
@@ -42,8 +42,8 @@ fn titleize(s: &str) -> String {
 }
 
 fn process_page(page: &GameMode, units: Units) -> Option<String> {
-    if page.title == "photos" {
-        return Some(process_photos_page(page, units));
+    if page.is_checklist() {
+        return Some(process_checklist_page(page, units));
     }
 
     let page_content = page
@@ -72,7 +72,7 @@ fn process_page(page: &GameMode, units: Units) -> Option<String> {
     }
 }
 
-fn process_photos_page(page: &GameMode, units: Units) -> String {
+fn process_checklist_page(page: &GameMode, units: Units) -> String {
     let list = page
         .categories
         .iter()
@@ -104,7 +104,7 @@ fn process_field(field: &Field, page: &GameMode, units: Units) -> Option<String>
     let label = field.label(units);
     let key = page.storage_key(field.id);
     let value = LocalStorage::get(&key)?;
-    if field.id == "choose" {
+    if field.kind == FieldKind::CustomLabel {
         let custom_label = LocalStorage::get(format!("{key}.label")).unwrap_or_default();
         Some(format!("### {label}: {custom_label}\n\n{value}"))
     } else {

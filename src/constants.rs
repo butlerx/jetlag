@@ -1,8 +1,20 @@
 use crate::{edition::Edition, units::Units};
 
+/// How a field is filled in, set in `game_modes.toml`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FieldKind {
+    /// A free-text notes input.
+    Text,
+    /// A notes input plus a second input naming what the notes are about.
+    CustomLabel,
+    /// A done/not-done toggle.
+    Checkbox,
+}
+
 #[derive(Debug)]
 pub struct Field {
     pub id: &'static str,
+    pub kind: FieldKind,
     pub label: &'static str,
     pub label_metric: Option<&'static str>,
     pub description: Option<&'static str>,
@@ -59,6 +71,14 @@ impl GameMode {
         } else {
             Edition::Standard
         }
+    }
+
+    /// Whether every field is a done/not-done checkbox.
+    pub fn is_checklist(&self) -> bool {
+        self.categories
+            .iter()
+            .flat_map(|cat| cat.fields)
+            .all(|field| field.kind == FieldKind::Checkbox)
     }
 
     /// Local storage key for one of this mode's fields. Expert notes live under

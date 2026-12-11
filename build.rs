@@ -8,6 +8,9 @@ struct Field {
     label_metric: Option<String>,
     description: Option<String>,
     description_metric: Option<String>,
+    /// The player names this field themselves, alongside their notes.
+    #[serde(default)]
+    custom_label: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -23,6 +26,9 @@ struct GameMode {
     title: String,
     #[serde(default)]
     expert: bool,
+    /// Every field is a done/not-done checkbox rather than a notes input.
+    #[serde(default)]
+    checklist: bool,
     categories: Vec<Category>,
 }
 
@@ -90,12 +96,24 @@ fn write_game_mode(out: &mut String, mode: &GameMode) {
             // `{:?}` writes a valid Rust literal, escapes included.
             writeln!(
                 out,
-                "            Field {{ id: {:?}, label: {:?}, label_metric: {:?}, description: {:?}, description_metric: {:?} }},",
-                field.id, field.label, field.label_metric, field.description, field.description_metric
+                "            Field {{ id: {:?}, kind: FieldKind::{}, label: {:?}, label_metric: {:?}, description: {:?}, description_metric: {:?} }},",
+                field.id, field_kind(mode, field), field.label, field.label_metric, field.description, field.description_metric
             )
             .expect("writing to a String cannot fail");
         }
         out.push_str("        ] },\n");
     }
     out.push_str("    ] },\n");
+}
+
+fn field_kind(mode: &GameMode, field: &Field) -> &'static str {
+    match (mode.checklist, field.custom_label) {
+        (true, false) => "Checkbox",
+        (false, true) => "CustomLabel",
+        (false, false) => "Text",
+        (true, true) => panic!(
+            "field {:?} in checklist mode {:?} cannot have a custom label",
+            field.id, mode.title
+        ),
+    }
 }

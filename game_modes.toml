@@ -280,8 +280,9 @@ label        = "🌐 100 Miles"
 label_metric = "🌐 160 km"
 
 [[game_modes.categories.fields]]
-id    = "choose"
-label = "🎯 Choose"
+id           = "choose"
+label        = "🎯 Choose"
+custom_label = true
 
 [[game_modes]]
 title = "tentacles"
@@ -329,7 +330,8 @@ id    = "amusement-parks"
 label = "🎢 Amusement Parks"
 
 [[game_modes]]
-title = "photos"
+title     = "photos"
+checklist = true
 
 [[game_modes.categories]]
 title = "All Games"
@@ -439,8 +441,9 @@ description = "Must include bottom and up to four stories."
 # ---------------------------------------------------------------------------
 
 [[game_modes]]
-title  = "photos"
-expert = true
+title     = "photos"
+expert    = true
+checklist = true
 
 [[game_modes.categories]]
 title = "All Games"

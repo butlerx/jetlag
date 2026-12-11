@@ -1,6 +1,6 @@
 use crate::{
     components::{Cost, GameInfo, PersistentInput, PersistentInputCustomLabel},
-    constants,
+    constants::{self, FieldKind},
     edition::{use_edition, Edition},
     units::use_units,
 };
@@ -37,7 +37,7 @@ pub fn radar_mode() -> Html {
                     { for cat.fields.iter().map(|item| {
                         let id = mode.storage_key(item.id);
                         let key = id.clone();
-                        if item.id == "choose" {
+                        if item.kind == FieldKind::CustomLabel {
                             html! { <PersistentInputCustomLabel {key} {id} label="🎯CHOOSE" /> }
                         } else {
                             html! { <PersistentInput {key} {id} label={item.label(units)} /> }
