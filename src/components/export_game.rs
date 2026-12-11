@@ -143,3 +143,15 @@ fn download_markdown(content: &str, filename: &str) -> Result<(), JsValue> {
     });
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::titleize;
+
+    #[test]
+    fn titleize_capitalises_the_first_letter() {
+        assert_eq!(titleize("thermometer"), "Thermometer");
+        assert_eq!(titleize("Transit"), "Transit");
+        assert_eq!(titleize(""), "");
+    }
+}

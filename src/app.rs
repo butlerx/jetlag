@@ -133,3 +133,24 @@ pub fn app() -> Html {
         </ContextProvider<ErrorReporter>>
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_edition_has_tabs_and_no_home_or_404() {
+        for edition in [Edition::Standard, Edition::Expert] {
+            let tabs = Route::tabs(edition);
+            assert!(!tabs.is_empty());
+            assert!(!tabs.contains(&Route::Home));
+            assert!(!tabs.contains(&Route::NotFound));
+        }
+    }
+
+    #[test]
+    fn expert_has_weather_and_standard_does_not() {
+        assert!(Route::tabs(Edition::Expert).contains(&Route::Weather));
+        assert!(!Route::tabs(Edition::Standard).contains(&Route::Weather));
+    }
+}
