@@ -94,7 +94,11 @@ fn switch(routes: &Route, edition: Edition) -> Html {
 #[function_component(App)]
 pub fn app() -> Html {
     let settings = use_state(Settings::load);
-    let games = use_reducer(Games::load);
+    let loaded = use_memo((), |()| Games::load());
+    let games = {
+        let loaded = loaded.clone();
+        use_reducer(move || loaded.games.clone())
+    };
     let current_edition = settings.edition;
     let error = use_state(|| None::<IString>);
     let reporter = ErrorReporter::new(error.setter());
@@ -108,6 +112,15 @@ pub fn app() -> Html {
         use_effect_with(*settings, move |settings| {
             if let Err(err) = settings.save() {
                 reporter.report(format!("Couldn't save your settings: {err}"));
+            }
+        });
+    }
+    {
+        // Report migration problems once, after the first render.
+        let reporter = reporter.clone();
+        use_effect_with((), move |()| {
+            if !loaded.problems.is_empty() {
+                reporter.report(loaded.problems.join(" "));
             }
         });
     }

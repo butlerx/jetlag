@@ -79,17 +79,30 @@ impl LocalStorage {
         Ok(())
     }
 
-    /// Move notes saved before multiple games existed, which have no game id
-    /// in their key, into the given game.
-    pub fn migrate_legacy_notes(game_id: &str) -> Result<(), StorageError> {
+    /// Every game-note key, without the `gameNotes.` prefix.
+    pub fn note_keys() -> Result<Vec<String>, StorageError> {
         let storage = Self::raw()?;
-        for key in Self::keys_with_prefix(&storage, PREFIX)? {
-            let Some(value) = storage.get_item(&key)? else {
-                continue;
-            };
-            let rest = &key[PREFIX.len()..];
-            storage.set_item(&format!("{PREFIX}{game_id}.{rest}"), &value)?;
-            storage.remove_item(&key)?;
+        Ok(Self::keys_with_prefix(&storage, PREFIX)?
+            .into_iter()
+            .map(|key| key[PREFIX.len()..].to_string())
+            .collect())
+    }
+
+    /// Move one note to a new key. The old key is removed before the new one
+    /// is written, so a full storage still has room; if the write fails, the
+    /// old key is put back and nothing is lost.
+    pub fn move_note(from: &str, to: &str) -> Result<(), StorageError> {
+        let storage = Self::raw()?;
+        let from = format!("{PREFIX}{from}");
+        let Some(value) = storage.get_item(&from)? else {
+            return Ok(());
+        };
+        storage.remove_item(&from)?;
+        if let Err(err) = storage.set_item(&format!("{PREFIX}{to}"), &value) {
+            if let Err(restore) = storage.set_item(&from, &value) {
+                log::error!("failed to restore {from} after a failed move: {restore:?}");
+            }
+            return Err(err.into());
         }
         Ok(())
     }

@@ -1,6 +1,10 @@
-use crate::storage::{LocalStorage, StorageError};
+use crate::{
+    constants::GAME_MODES,
+    storage::{LocalStorage, StorageError},
+};
 use implicit_clone::unsync::IString;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::rc::Rc;
 use yew::prelude::*;
 
@@ -11,6 +15,9 @@ const CURRENT_KEY: &str = "games.current";
 /// Name given to the first game, which holds any notes saved before multiple
 /// games existed.
 const FIRST_GAME_NAME: &str = "Game 1";
+/// Name for a game holding old-format notes found after the first migration,
+/// for example ones a tab still running the old version wrote later.
+const RECOVERED_NOTES_NAME: &str = "Recovered notes";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Game {
@@ -38,6 +45,45 @@ pub enum GamesAction {
     Delete(IString),
 }
 
+/// Games as loaded at startup, plus anything that went wrong while moving
+/// notes, for the app to show once.
+pub struct LoadedGames {
+    pub games: Games,
+    pub problems: Vec<String>,
+}
+
+/// What a load must do so that every stored note belongs to a listed game.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Recovery {
+    /// Game ids that have notes but are missing from the list.
+    orphaned_games: Vec<String>,
+    /// Keys in the pre-multi-game format: `<mode>.<field>` or
+    /// `expert.<mode>.<field>`, with no game id.
+    old_format_keys: Vec<String>,
+}
+
+/// Sort note keys (without the `gameNotes.` prefix) by whether they belong to
+/// a listed game, an unlisted game, or no game at all.
+fn plan_recovery<'a>(
+    keys: impl IntoIterator<Item = &'a str>,
+    listed: &HashSet<&str>,
+    mode_titles: &HashSet<&str>,
+) -> Recovery {
+    let mut recovery = Recovery::default();
+    for key in keys {
+        let first = key.split('.').next().unwrap_or_default();
+        if listed.contains(first) {
+            continue;
+        }
+        if first == "expert" || mode_titles.contains(first) {
+            recovery.old_format_keys.push(key.to_string());
+        } else if !recovery.orphaned_games.iter().any(|id| id == first) {
+            recovery.orphaned_games.push(first.to_string());
+        }
+    }
+    recovery
+}
+
 impl Games {
     fn new(list: Vec<Game>, current: IString) -> Self {
         let mut games = Self { list, current };
@@ -58,26 +104,89 @@ impl Games {
         }
     }
 
-    /// Load the saved games. On the first run, notes saved before multiple
-    /// games existed move into a new "Game 1".
-    pub fn load() -> Self {
-        let Some(json) = LocalStorage::get_raw(LIST_KEY) else {
-            let first = Game {
-                id: new_id(),
-                name: FIRST_GAME_NAME.into(),
-            };
-            if let Err(err) = LocalStorage::migrate_legacy_notes(&first.id) {
-                log::error!("failed to move existing notes into {FIRST_GAME_NAME}: {err}");
-            }
-            let current = first.id.clone();
-            return Self::new(vec![first], current);
-        };
-        let list = serde_json::from_str(&json).unwrap_or_else(|err| {
-            log::error!("saved game list is unreadable, starting a new one: {err}");
-            Vec::new()
+    /// Load the saved games, and make sure every stored note belongs to one:
+    ///
+    /// - on the first run, notes saved before multiple games existed move
+    ///   into "Game 1"
+    /// - old-format notes found later (a partly failed migration, or a tab
+    ///   still on the old version) move into a new "Recovered notes" game, so
+    ///   they never overwrite another game's notes
+    /// - notes of a game missing from the list (a lost or corrupt list) bring
+    ///   that game back as "Recovered game N"
+    ///
+    /// Runs on every load, so anything left behind is retried next time.
+    pub fn load() -> LoadedGames {
+        let mut problems = Vec::new();
+        let saved = LocalStorage::get_raw(LIST_KEY);
+        let first_run = saved.is_none();
+        let mut list: Vec<Game> = saved.map_or_else(Vec::new, |json| {
+            serde_json::from_str(&json).unwrap_or_else(|err| {
+                log::error!("saved game list is unreadable, rebuilding it: {err}");
+                Vec::new()
+            })
         });
         let current = LocalStorage::get_raw(CURRENT_KEY).unwrap_or_default();
-        Self::new(list, current.into())
+
+        let keys = LocalStorage::note_keys().unwrap_or_else(|err| {
+            problems.push(format!("Couldn't read your saved notes: {err}"));
+            Vec::new()
+        });
+        let listed = list
+            .iter()
+            .map(|game| game.id.as_str())
+            .collect::<HashSet<_>>();
+        let titles = GAME_MODES
+            .iter()
+            .map(|mode| mode.title)
+            .collect::<HashSet<_>>();
+        let recovery = plan_recovery(keys.iter().map(String::as_str), &listed, &titles);
+
+        for (n, id) in recovery.orphaned_games.into_iter().enumerate() {
+            list.push(Game {
+                id: id.into(),
+                name: format!("Recovered game {}", n + 1).into(),
+            });
+        }
+
+        if !recovery.old_format_keys.is_empty() {
+            let name = if first_run && list.is_empty() {
+                FIRST_GAME_NAME
+            } else {
+                RECOVERED_NOTES_NAME
+            };
+            let target = Game {
+                id: new_id(),
+                name: name.into(),
+            };
+            list.push(target.clone());
+            let mut games = Self::new(list.clone(), current.clone().into());
+            // Save the list first, so the moved notes always have a game.
+            if let Err(err) = games.save() {
+                problems.push(format!("Couldn't save your games: {err}"));
+            }
+            let failed = recovery
+                .old_format_keys
+                .iter()
+                .filter(|key| {
+                    LocalStorage::move_note(key, &format!("{}.{key}", target.id)).is_err()
+                })
+                .count();
+            if failed > 0 {
+                problems.push(format!(
+                    "Couldn't move {failed} older notes into \u{201c}{name}\u{201d}. \
+                     They are still saved and will be retried next time."
+                ));
+            }
+            if first_run {
+                games.current = target.id;
+            }
+            return LoadedGames { games, problems };
+        }
+
+        LoadedGames {
+            games: Self::new(list, current.into()),
+            problems,
+        }
     }
 
     pub fn save(&self) -> Result<(), StorageError> {
@@ -217,6 +326,37 @@ mod tests {
     fn select_ignores_unknown_ids() {
         let next = games(&["a", "b"], "a").reduce(GamesAction::Select("nope".into()));
         assert_eq!(next.current().id, "a");
+    }
+
+    fn plan(keys: &[&str], listed: &[&str]) -> Recovery {
+        let titles = ["radar", "photos"].into_iter().collect();
+        plan_recovery(
+            keys.iter().copied(),
+            &listed.iter().copied().collect(),
+            &titles,
+        )
+    }
+
+    #[test]
+    fn notes_of_listed_games_need_nothing() {
+        assert_eq!(
+            plan(&["g1.radar.a", "g1.duration"], &["g1"]),
+            Recovery::default()
+        );
+    }
+
+    #[test]
+    fn old_format_notes_are_found_standard_and_expert() {
+        let recovery = plan(&["radar.a", "expert.photos.b", "g1.radar.a"], &["g1"]);
+        assert_eq!(recovery.old_format_keys, ["radar.a", "expert.photos.b"]);
+        assert!(recovery.orphaned_games.is_empty());
+    }
+
+    #[test]
+    fn unlisted_games_are_recovered_once_each() {
+        let recovery = plan(&["g2.radar.a", "g2.duration", "g3.photos.b"], &["g1"]);
+        assert_eq!(recovery.orphaned_games, ["g2", "g3"]);
+        assert!(recovery.old_format_keys.is_empty());
     }
 
     #[test]
