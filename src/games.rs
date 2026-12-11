@@ -1,6 +1,6 @@
 use crate::{
     constants::GAME_MODES,
-    storage::{LocalStorage, StorageError},
+    storage::{LocalStorage, NOTES_PREFIX, OLD_NOTES_PREFIX, StorageError},
 };
 use implicit_clone::unsync::IString;
 use serde::{Deserialize, Serialize};
@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use yew::prelude::*;
 
-/// Outside the `gameNotes.` prefix, so clearing a game's notes keeps the list.
+/// Outside the `notes.` prefix, so clearing a game's notes keeps the list.
 const LIST_KEY: &str = "games.list";
 const CURRENT_KEY: &str = "games.current";
 
@@ -58,17 +58,27 @@ pub struct LoadedGames {
 }
 
 /// What a load must do so that every stored note belongs to a listed game.
+/// Keys are full storage keys.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Recovery {
     /// Game ids that have notes but are missing from the list.
     orphaned_games: Vec<String>,
-    /// Keys in the pre-multi-game format: `<mode>.<field>` or
-    /// `expert.<mode>.<field>`, with no game id.
+    /// Notes from before multiple games existed, `gameNotes.<mode>.<field>`
+    /// or `gameNotes.expert.<mode>.<field>`. They move into a game.
     old_format_keys: Vec<String>,
+    /// Notes that already belong to a game but use the old prefix,
+    /// `gameNotes.<game id>.…`. Only the prefix changes.
+    old_prefix_keys: Vec<String>,
 }
 
-/// Sort note keys (without the `gameNotes.` prefix) by whether they belong to
-/// a listed game, an unlisted game, or no game at all.
+impl Recovery {
+    fn has_moves(&self) -> bool {
+        !self.old_format_keys.is_empty() || !self.old_prefix_keys.is_empty()
+    }
+}
+
+/// Sort note keys by what must happen to them: nothing, a move into a game,
+/// a prefix change, or bringing back the unlisted game they belong to.
 fn plan_recovery<'a>(
     keys: impl IntoIterator<Item = &'a str>,
     listed: &HashSet<&str>,
@@ -76,13 +86,23 @@ fn plan_recovery<'a>(
 ) -> Recovery {
     let mut recovery = Recovery::default();
     for key in keys {
-        let first = key.split('.').next().unwrap_or_default();
-        if listed.contains(first) {
+        let (old_prefix, rest) = match key.strip_prefix(OLD_NOTES_PREFIX) {
+            Some(rest) => (true, rest),
+            None => (false, key.strip_prefix(NOTES_PREFIX).unwrap_or(key)),
+        };
+        let first = rest.split('.').next().unwrap_or_default();
+        let is_mode = first == "expert" || mode_titles.contains(first);
+        if is_mode {
+            // Under the new prefix this shape was never written; leave it.
+            if old_prefix {
+                recovery.old_format_keys.push(key.to_string());
+            }
             continue;
         }
-        if first == "expert" || mode_titles.contains(first) {
-            recovery.old_format_keys.push(key.to_string());
-        } else if !recovery.orphaned_games.iter().any(|id| id == first) {
+        if old_prefix {
+            recovery.old_prefix_keys.push(key.to_string());
+        }
+        if !listed.contains(first) && !recovery.orphaned_games.iter().any(|id| id == first) {
             recovery.orphaned_games.push(first.to_string());
         }
     }
@@ -144,54 +164,73 @@ impl Games {
             .iter()
             .map(|mode| mode.title)
             .collect::<HashSet<_>>();
-        let recovery = plan_recovery(keys.iter().map(String::as_str), &listed, &titles);
+        let mut recovery = plan_recovery(keys.iter().map(String::as_str), &listed, &titles);
 
-        for (n, id) in recovery.orphaned_games.into_iter().enumerate() {
+        for (n, id) in std::mem::take(&mut recovery.orphaned_games)
+            .into_iter()
+            .enumerate()
+        {
             list.push(Game {
                 id: id.into(),
                 name: format!("Recovered game {}", n + 1).into(),
             });
         }
 
-        if !recovery.old_format_keys.is_empty() {
+        if !recovery.has_moves() {
+            return LoadedGames {
+                games: Self::new(list, current.into()),
+                problems,
+            };
+        }
+
+        let target = (!recovery.old_format_keys.is_empty()).then(|| {
             let name = if first_run && list.is_empty() {
                 FIRST_GAME_NAME
             } else {
                 RECOVERED_NOTES_NAME
             };
-            let target = Game {
+            let game = Game {
                 id: new_id(),
                 name: name.into(),
             };
-            list.push(target.clone());
-            let mut games = Self::new(list.clone(), current.clone().into());
-            // Save the list first, so the moved notes always have a game.
-            if let Err(err) = games.save() {
-                problems.push(format!("Couldn't save your games: {err}"));
-            }
-            let failed = recovery
+            list.push(game.clone());
+            game
+        });
+        let mut games = Self::new(list, current.into());
+        // Save the list first, so moved notes always have a game.
+        if let Err(err) = games.save() {
+            problems.push(format!("Couldn't save your games: {err}"));
+        }
+
+        let mut failed = recovery
+            .old_prefix_keys
+            .iter()
+            .filter(|key| {
+                let rest = &key[OLD_NOTES_PREFIX.len()..];
+                LocalStorage::move_key(key, &format!("{NOTES_PREFIX}{rest}")).is_err()
+            })
+            .count();
+        if let Some(target) = target {
+            failed += recovery
                 .old_format_keys
                 .iter()
                 .filter(|key| {
-                    LocalStorage::move_note(key, &format!("{}.{key}", target.id)).is_err()
+                    let rest = &key[OLD_NOTES_PREFIX.len()..];
+                    let to = format!("{NOTES_PREFIX}{}.{rest}", target.id);
+                    LocalStorage::move_key(key, &to).is_err()
                 })
                 .count();
-            if failed > 0 {
-                problems.push(format!(
-                    "Couldn't move {failed} older notes into \u{201c}{name}\u{201d}. \
-                     They are still saved and will be retried next time."
-                ));
-            }
             if first_run {
                 games.current = target.id;
             }
-            return LoadedGames { games, problems };
         }
-
-        LoadedGames {
-            games: Self::new(list, current.into()),
-            problems,
+        if failed > 0 {
+            problems.push(format!(
+                "Couldn't move {failed} older notes. They are still saved and will be \
+                 retried next time."
+            ));
         }
+        LoadedGames { games, problems }
     }
 
     pub fn save(&self) -> Result<(), StorageError> {
@@ -372,23 +411,53 @@ mod tests {
     #[test]
     fn notes_of_listed_games_need_nothing() {
         assert_eq!(
-            plan(&["g1.radar.a", "g1.duration"], &["g1"]),
+            plan(&["notes.g1.radar.a", "notes.g1.duration"], &["g1"]),
             Recovery::default()
         );
     }
 
     #[test]
     fn old_format_notes_are_found_standard_and_expert() {
-        let recovery = plan(&["radar.a", "expert.photos.b", "g1.radar.a"], &["g1"]);
-        assert_eq!(recovery.old_format_keys, ["radar.a", "expert.photos.b"]);
+        let recovery = plan(
+            &[
+                "gameNotes.radar.a",
+                "gameNotes.expert.photos.b",
+                "notes.g1.radar.a",
+            ],
+            &["g1"],
+        );
+        assert_eq!(
+            recovery.old_format_keys,
+            ["gameNotes.radar.a", "gameNotes.expert.photos.b"]
+        );
         assert!(recovery.orphaned_games.is_empty());
+        assert!(recovery.old_prefix_keys.is_empty());
+    }
+
+    #[test]
+    fn game_notes_under_the_old_prefix_only_change_prefix() {
+        let recovery = plan(&["gameNotes.g1.radar.a", "gameNotes.g2.duration"], &["g1"]);
+        assert_eq!(
+            recovery.old_prefix_keys,
+            ["gameNotes.g1.radar.a", "gameNotes.g2.duration"]
+        );
+        assert_eq!(recovery.orphaned_games, ["g2"]);
+        assert!(recovery.old_format_keys.is_empty());
     }
 
     #[test]
     fn unlisted_games_are_recovered_once_each() {
-        let recovery = plan(&["g2.radar.a", "g2.duration", "g3.photos.b"], &["g1"]);
+        let recovery = plan(
+            &["notes.g2.radar.a", "notes.g2.duration", "notes.g3.photos.b"],
+            &["g1"],
+        );
         assert_eq!(recovery.orphaned_games, ["g2", "g3"]);
-        assert!(recovery.old_format_keys.is_empty());
+        assert!(!recovery.has_moves());
+    }
+
+    #[test]
+    fn mode_shaped_keys_under_the_new_prefix_are_left_alone() {
+        assert_eq!(plan(&["notes.radar.a"], &["g1"]), Recovery::default());
     }
 
     #[test]

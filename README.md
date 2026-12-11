@@ -126,8 +126,9 @@ description  = "Shown under the label"  # optional, used by checklist fields
 custom_label = false         # true adds an input where players name the field
 ```
 
-Saved notes are keyed as `gameNotes.<game id>.<title>.<id>`, with `expert.`
-before the title for expert modes. Renaming a mode's `title` or a field's `id`
+Saved notes are keyed as `notes.<game id>.<title>.<id>`, with `expert.`
+before the title for expert modes. Settings live under `settings.` and the
+game list under `games.`. Renaming a mode's `title` or a field's `id`
 after release orphans what players have already written.
 
 The build fails if two modes would get the same accessor name, or if a

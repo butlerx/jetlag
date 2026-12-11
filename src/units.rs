@@ -2,7 +2,7 @@ use crate::storage::{LocalStorage, StorageError};
 use std::fmt;
 use yew::hook;
 
-/// Stored outside the `gameNotes.` prefix so "Clear Game" keeps the preference.
+/// Stored outside the `notes.` prefix so "Clear Game" keeps the preference.
 const STORAGE_KEY: &str = "settings.units";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

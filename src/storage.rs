@@ -1,8 +1,11 @@
 use implicit_clone::unsync::IString;
 use wasm_bindgen::{JsCast, JsValue};
 
-/// Prefix for game notes. Each game's notes sit under `gameNotes.<game id>.`.
-const PREFIX: &str = "gameNotes.";
+/// Prefix for game notes. Each game's notes sit under `notes.<game id>.`.
+pub const NOTES_PREFIX: &str = "notes.";
+/// Prefix notes were saved under before multiple games existed, as
+/// `gameNotes.<mode>.<field>`. Read only to move those notes into a game.
+pub const OLD_NOTES_PREFIX: &str = "gameNotes.";
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum StorageError {
@@ -39,12 +42,12 @@ impl LocalStorage {
 
     /// Value of a game note, if one has been saved.
     pub fn get(key: impl AsRef<str>) -> Option<IString> {
-        Self::get_raw(&format!("{PREFIX}{}", key.as_ref())).map(IString::from)
+        Self::get_raw(&format!("{NOTES_PREFIX}{}", key.as_ref())).map(IString::from)
     }
 
     /// Save a game note.
     pub fn set(key: impl AsRef<str>, value: &str) -> Result<(), StorageError> {
-        Self::set_raw(&format!("{PREFIX}{}", key.as_ref()), value)
+        Self::set_raw(&format!("{NOTES_PREFIX}{}", key.as_ref()), value)
     }
 
     /// Value stored under a key outside the game-notes prefix.
@@ -73,33 +76,36 @@ impl LocalStorage {
     /// Delete every note of one game. Other games and settings are kept.
     pub fn clear_game(game_id: &str) -> Result<(), StorageError> {
         let storage = Self::raw()?;
-        for key in Self::keys_with_prefix(&storage, &format!("{PREFIX}{game_id}."))? {
+        for key in Self::keys_with_prefix(&storage, &format!("{NOTES_PREFIX}{game_id}."))? {
             storage.remove_item(&key)?;
         }
         Ok(())
     }
 
-    /// Every game-note key, without the `gameNotes.` prefix.
+    /// Every note key, current and old prefix alike, in full.
     pub fn note_keys() -> Result<Vec<String>, StorageError> {
         let storage = Self::raw()?;
-        Ok(Self::keys_with_prefix(&storage, PREFIX)?
-            .into_iter()
-            .map(|key| key[PREFIX.len()..].to_string())
-            .collect())
+        let mut keys = Self::keys_with_prefix(&storage, NOTES_PREFIX)?;
+        keys.extend(Self::keys_with_prefix(&storage, OLD_NOTES_PREFIX)?);
+        Ok(keys)
     }
 
-    /// Move one note to a new key. The old key is removed before the new one
-    /// is written, so a full storage still has room; if the write fails, the
-    /// old key is put back and nothing is lost.
-    pub fn move_note(from: &str, to: &str) -> Result<(), StorageError> {
+    /// Move a value from one full key to another. The old key is removed
+    /// before the new one is written, so a full storage still has room; if
+    /// the write fails, the old key is put back and nothing is lost. If the
+    /// new key already holds a value, nothing moves, so nothing is
+    /// overwritten.
+    pub fn move_key(from: &str, to: &str) -> Result<(), StorageError> {
         let storage = Self::raw()?;
-        let from = format!("{PREFIX}{from}");
-        let Some(value) = storage.get_item(&from)? else {
+        if storage.get_item(to)?.is_some() {
+            return Ok(());
+        }
+        let Some(value) = storage.get_item(from)? else {
             return Ok(());
         };
-        storage.remove_item(&from)?;
-        if let Err(err) = storage.set_item(&format!("{PREFIX}{to}"), &value) {
-            if let Err(restore) = storage.set_item(&from, &value) {
+        storage.remove_item(from)?;
+        if let Err(err) = storage.set_item(to, &value) {
+            if let Err(restore) = storage.set_item(from, &value) {
                 log::error!("failed to restore {from} after a failed move: {restore:?}");
             }
             return Err(err.into());
