@@ -20,8 +20,9 @@ pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
         let storage_key = props.id.clone();
         Callback::from(move |_: MouseEvent| {
             let new_value = !*checked;
-            LocalStorage::set(&storage_key, &new_value.to_string().into())
-                .expect("failed to set local storage");
+            if let Err(err) = LocalStorage::set(&storage_key, &new_value.to_string().into()) {
+                log::error!("failed to save {storage_key}: {err}");
+            }
             checked.set(new_value);
         })
     };

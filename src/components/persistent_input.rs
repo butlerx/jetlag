@@ -28,7 +28,9 @@ pub fn persistent_input(props: &PersistentInputProps) -> Html {
         Callback::from(move |e: InputEvent| {
             let input = e.target_unchecked_into::<HtmlInputElement>();
             let new_value: IString = input.value().into();
-            LocalStorage::set(&storage_key, &new_value).expect("failed to set local storage");
+            if let Err(err) = LocalStorage::set(&storage_key, &new_value) {
+                log::error!("failed to save {storage_key}: {err}");
+            }
             value.set(new_value);
         })
     };

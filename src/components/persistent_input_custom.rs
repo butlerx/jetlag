@@ -29,7 +29,9 @@ pub fn persistent_input_custom_label(props: &PersistentInputCustomLabelProps) ->
         Callback::from(move |e: InputEvent| {
             let input = e.target_unchecked_into::<HtmlInputElement>();
             let new_value: IString = input.value().into();
-            LocalStorage::set(&storage_key, &new_value).expect("failed to set local storage");
+            if let Err(err) = LocalStorage::set(&storage_key, &new_value) {
+                log::error!("failed to save {storage_key}: {err}");
+            }
             value.set(new_value);
         })
     };
@@ -43,7 +45,9 @@ pub fn persistent_input_custom_label(props: &PersistentInputCustomLabelProps) ->
         Callback::from(move |e: InputEvent| {
             let input = e.target_unchecked_into::<HtmlInputElement>();
             let new_value: IString = input.value().into();
-            LocalStorage::set(&label_storage_key, &new_value).expect("failed to set local storage");
+            if let Err(err) = LocalStorage::set(&label_storage_key, &new_value) {
+                log::error!("failed to save {label_storage_key}: {err}");
+            }
             label_value.set(new_value);
         })
     };

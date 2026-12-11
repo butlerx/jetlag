@@ -1,5 +1,4 @@
 use std::fmt;
-use wasm_bindgen::UnwrapThrowExt;
 use yew::hook;
 
 /// Stored outside the `gameNotes.` prefix so "Clear Game" keeps the preference.
@@ -34,9 +33,9 @@ impl Edition {
 
     pub fn save(self) {
         if let Some(storage) = Self::storage() {
-            storage
-                .set_item(STORAGE_KEY, self.as_str())
-                .expect_throw("failed to set local storage");
+            if let Err(err) = storage.set_item(STORAGE_KEY, self.as_str()) {
+                log::error!("failed to save {STORAGE_KEY}: {err:?}");
+            }
         }
     }
 }
