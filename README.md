@@ -16,7 +16,12 @@ home edition!
 - 🎯 **Game-Optimized** - Designed by fans, for fans of the ultimate hide and
   seek challenge
 - 💾 **Auto-Save Magic** - Never lose a crucial clue again with automatic local
-  storage
+  storage. If your browser refuses to save (storage full or blocked), a banner
+  tells you straight away instead of failing silently
+- 🃏 **Standard & Expert Editions** - Switch between the standard and expert
+  investigation books. Each edition keeps its own notes
+- 📏 **Miles or Kilometres** - Distances and labels follow the unit you pick
+- 📤 **Export Your Case File** - Download every note as a Markdown file
 
 ## 🎮 Ready to Start Your Investigation?
 
@@ -86,14 +91,60 @@ push:
 mise run check
 ```
 
+`mise run test` runs just the unit tests. They run on your machine, with no
+browser needed.
+
 `mise tasks` lists the rest (`format`, `lint`, `lint:fix`, `audit`, ...).
+
+### 📝 Editing the Questions
+
+Every category and field lives in [`game_modes.toml`](game_modes.toml).
+`build.rs` turns it into Rust at build time, so adding or rewording a field
+needs no code. Each `[[game_modes]]` entry also gets an accessor named after
+it, such as `radar_mode()` or `expert_radar_mode()`. The question wording,
+cost and time for each page are in `src/pages/`.
+
+```toml
+[[game_modes]]
+title     = "radar"
+expert    = false  # true puts it in the expert book
+checklist = false  # true makes every field a done/not-done toggle
+
+[[game_modes.categories]]
+title           = "Medium & Large Games"
+distance        = "1 Mile"   # optional, shown next to the category title
+distance_metric = "2 km"     # optional metric version
+
+[[game_modes.categories.fields]]
+id           = "hundred-miles"
+label        = "🌐 100 Miles"
+label_metric = "🌐 160 km"   # optional metric version
+description  = "Shown under the label"  # optional, used by checklist fields
+custom_label = false         # true adds an input where players name the field
+```
+
+Saved notes are keyed by the mode's `title` and the field's `id`. Renaming
+either after release orphans what players have already written.
+
+The build fails if two modes would get the same accessor name, or if a
+checklist field also sets `custom_label`.
+
+### 🗺️ Finding Your Way Around
+
+| Path | What's there |
+| --- | --- |
+| `src/app.rs` | Routes, which tabs each edition shows, and app-wide state |
+| `src/pages/` | One small file per question page, each built on `QuestionPage` |
+| `src/components/` | Shared pieces: `QuestionPage`, the persistent inputs, the error banner, export and clear |
+| `src/storage.rs` | The only code that touches `localStorage` |
+| `styles/` | SCSS, one file per component |
 
 ## 🔬 The Tech Behind the Magic
 
 This isn't your average web app! We've supercharged it with:
 
 - ⚡ **Rust + WebAssembly** - For Jetlag-level performance
-- 🧠 **Yew Framework** - Modern, multi-threaded front-end wizardry
+- 🧠 **Yew Framework** - Component-based Rust front end, in the style of React
 - 🏠 **100% Client-Side** - Your investigation stays on YOUR device
 - 📱 **Zero Dependencies** - Works offline like a true investigation notebook
 
