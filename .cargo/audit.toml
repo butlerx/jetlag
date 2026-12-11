@@ -1,0 +1,12 @@
+# cargo-audit settings: https://github.com/rustsec/rustsec/tree/main/cargo-audit
+
+[advisories]
+# Both crates only reach us through Yew, and Yew 0.23 / yew-router 0.20 are the
+# latest releases. Neither advisory is a vulnerability: each says the crate is
+# unmaintained. Drop these once a Yew release stops depending on them.
+ignore = [
+  # bincode 1.x: yew -> gloo 0.11 -> gloo-worker 0.5 (web workers, unused here)
+  "RUSTSEC-2025-0141",
+  # proc-macro-error 1.x: yew -> yew-macro 0.23 (compile-time only)
+  "RUSTSEC-2024-0370",
+]
