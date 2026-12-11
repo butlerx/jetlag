@@ -1,6 +1,6 @@
 use crate::{
     components::{PersistentInput, export_game::duration_key, use_error_reporter},
-    games::{GamesAction, GamesContext, new_id},
+    games::{Game, GamesAction, GamesContext, new_id},
     storage::LocalStorage,
 };
 use implicit_clone::unsync::IString;
@@ -17,6 +17,24 @@ pub fn game_bar() -> Html {
     let new_name = use_node_ref();
     // Deleting takes two clicks: the first arms the button, the second deletes.
     let pending_delete = use_state(|| None::<IString>);
+    // The game whose name is being edited, if any.
+    let renaming = use_state(|| None::<IString>);
+    let rename_input = use_node_ref();
+    {
+        // Focus and select the name when a rename starts. `autofocus` only
+        // works when the dialog first opens.
+        let rename_input = rename_input.clone();
+        use_effect_with((*renaming).clone(), move |renaming| {
+            if renaming.is_some()
+                && let Some(input) = rename_input.cast::<HtmlInputElement>()
+            {
+                if let Err(err) = input.focus() {
+                    log::warn!("failed to focus the rename input: {err:?}");
+                }
+                input.select();
+            }
+        });
+    }
 
     let close = {
         let dialog = dialog.clone();
@@ -31,8 +49,10 @@ pub fn game_bar() -> Html {
         let dialog = dialog.clone();
         let errors = errors.clone();
         let pending_delete = pending_delete.clone();
+        let renaming = renaming.clone();
         Callback::from(move |_: MouseEvent| {
             pending_delete.set(None);
+            renaming.set(None);
             let Some(dialog) = dialog.cast::<HtmlDialogElement>() else {
                 return;
             };
@@ -96,6 +116,18 @@ pub fn game_bar() -> Html {
                 games.dispatch(GamesAction::Delete(id.clone()));
             })
         };
+        if renaming.as_ref() == Some(&game.id) {
+            return rename_row(game, &games, &renaming, &rename_input);
+        }
+        let start_rename = {
+            let renaming = renaming.clone();
+            let pending_delete = pending_delete.clone();
+            let id = game.id.clone();
+            Callback::from(move |_: MouseEvent| {
+                pending_delete.set(None);
+                renaming.set(Some(id.clone()));
+            })
+        };
         html! {
             <li
                 key={game.id.as_str()}
@@ -108,6 +140,14 @@ pub fn game_bar() -> Html {
                     onclick={select}
                 >
                     { &game.name }
+                </button>
+                <button
+                    type="button"
+                    class="game-rename"
+                    aria-label={format!("Rename {}", game.name)}
+                    onclick={start_rename}
+                >
+                    { "Rename" }
                 </button>
                 if can_delete {
                     <button
@@ -161,5 +201,50 @@ pub fn game_bar() -> Html {
                 </form>
             </dialog>
         </div>
+    }
+}
+
+/// A game's row while its name is being edited. Enter saves, Cancel or a
+/// blank name keeps the old one.
+fn rename_row(
+    game: &Game,
+    games: &GamesContext,
+    renaming: &UseStateHandle<Option<IString>>,
+    input: &NodeRef,
+) -> Html {
+    let save = {
+        let games = games.clone();
+        let renaming = renaming.clone();
+        let input = input.clone();
+        let id = game.id.clone();
+        Callback::from(move |event: SubmitEvent| {
+            event.prevent_default();
+            if let Some(input) = input.cast::<HtmlInputElement>() {
+                games.dispatch(GamesAction::Rename {
+                    id: id.clone(),
+                    name: input.value().into(),
+                });
+            }
+            renaming.set(None);
+        })
+    };
+    let cancel = {
+        let renaming = renaming.clone();
+        Callback::from(move |_: MouseEvent| renaming.set(None))
+    };
+    html! {
+        <li key={game.id.as_str()} class="game-row">
+            <form class="rename-form" onsubmit={save}>
+                <input
+                    ref={input.clone()}
+                    type="text"
+                    value={game.name.clone()}
+                    aria-label={format!("New name for {}", game.name)}
+                    required=true
+                />
+                <button type="submit">{ "Save" }</button>
+                <button type="button" class="cancel" onclick={cancel}>{ "Cancel" }</button>
+            </form>
+        </li>
     }
 }

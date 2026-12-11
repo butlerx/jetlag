@@ -43,6 +43,11 @@ pub enum GamesAction {
     },
     /// Remove a game from the list. Its notes must be cleared separately.
     Delete(IString),
+    /// Give a game a new name. Its id, and so its notes, stay the same.
+    Rename {
+        id: IString,
+        name: IString,
+    },
 }
 
 /// Games as loaded at startup, plus anything that went wrong while moving
@@ -232,6 +237,14 @@ impl Reducible for Games {
                 games.list.retain(|game| game.id != id);
             }
             GamesAction::Delete(_) => {}
+            GamesAction::Rename { id, name } => {
+                let name = name.trim();
+                if let Some(game) = games.list.iter_mut().find(|game| game.id == id)
+                    && !name.is_empty()
+                {
+                    game.name = name.to_string().into();
+                }
+            }
         }
         games.repair();
         Rc::new(games)
@@ -326,6 +339,25 @@ mod tests {
     fn select_ignores_unknown_ids() {
         let next = games(&["a", "b"], "a").reduce(GamesAction::Select("nope".into()));
         assert_eq!(next.current().id, "a");
+    }
+
+    #[test]
+    fn rename_keeps_the_id_and_trims() {
+        let next = games(&["a", "b"], "a").reduce(GamesAction::Rename {
+            id: "b".into(),
+            name: "  Tokyo  ".into(),
+        });
+        assert_eq!(next.list()[1].id, "b");
+        assert_eq!(next.list()[1].name, "Tokyo");
+    }
+
+    #[test]
+    fn rename_ignores_blank_names() {
+        let next = games(&["a"], "a").reduce(GamesAction::Rename {
+            id: "a".into(),
+            name: "   ".into(),
+        });
+        assert_eq!(next.list()[0].name, "Game a");
     }
 
     fn plan(keys: &[&str], listed: &[&str]) -> Recovery {

@@ -55,6 +55,36 @@
   color: var(--jetlag-primary);
 }
 
+.game-rename {
+  background-color: var(--jetlag-secondary);
+  font-size: 0.75em;
+  padding: 6px 10px;
+}
+
+.rename-form {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+
+  input {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    flex: 1;
+    font: inherit;
+    padding: 6px 10px;
+  }
+
+  button {
+    background-color: var(--jetlag-primary);
+    font-size: 0.75em;
+    padding: 6px 10px;
+  }
+
+  button.cancel {
+    background-color: var(--jetlag-secondary);
+  }
+}
+
 .game-delete {
   background-color: var(--jetlag-secondary);
   font-size: 0.75em;
@@ -88,7 +118,9 @@
   }
 
   .game-select,
+  .game-rename,
   .game-delete,
+  .rename-form button,
   .new-game-form button {
     width: auto;
   }
