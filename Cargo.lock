@@ -403,6 +403,7 @@ dependencies = [
  "js-sys",
  "log",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "toml",
  "wasm-bindgen",

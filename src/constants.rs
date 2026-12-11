@@ -81,12 +81,13 @@ impl GameMode {
             .all(|field| field.kind == FieldKind::Checkbox)
     }
 
-    /// Local storage key for one of this mode's fields. Expert notes live under
-    /// their own prefix so they never collide with the standard book's.
-    pub fn storage_key(&self, field_id: &str) -> String {
+    /// Local storage key for one of this mode's fields in one game. Expert
+    /// notes live under their own prefix so they never collide with the
+    /// standard book's.
+    pub fn storage_key(&self, game_id: &str, field_id: &str) -> String {
         match self.edition() {
-            Edition::Standard => format!("{}.{field_id}", self.title),
-            Edition::Expert => format!("expert.{}.{field_id}", self.title),
+            Edition::Standard => format!("{game_id}.{}.{field_id}", self.title),
+            Edition::Expert => format!("{game_id}.expert.{}.{field_id}", self.title),
         }
     }
 }
@@ -134,8 +135,11 @@ mod tests {
 
     #[test]
     fn expert_storage_keys_never_collide_with_standard() {
-        assert_eq!(radar_mode().storage_key("a"), "radar.a");
-        assert_eq!(expert_radar_mode().storage_key("a"), "expert.radar.a");
+        assert_eq!(radar_mode().storage_key("g1", "a"), "g1.radar.a");
+        assert_eq!(
+            expert_radar_mode().storage_key("g1", "a"),
+            "g1.expert.radar.a"
+        );
     }
 
     #[test]

@@ -1,4 +1,4 @@
-use crate::{components::use_error_reporter, storage::LocalStorage};
+use crate::{components::use_error_reporter, games::use_current_game, storage::LocalStorage};
 use wasm_bindgen::JsValue;
 use web_sys::{HtmlDialogElement, window};
 use yew::prelude::*;
@@ -9,6 +9,7 @@ use yew::prelude::*;
 pub fn clear_game() -> Html {
     let dialog = use_node_ref();
     let errors = use_error_reporter();
+    let game = use_current_game();
 
     let open_modal = {
         let dialog = dialog.clone();
@@ -24,7 +25,7 @@ pub fn clear_game() -> Html {
     };
 
     let confirm_clear = Callback::from(move |_: MouseEvent| {
-        if let Err(err) = LocalStorage::clear() {
+        if let Err(err) = LocalStorage::clear_game(&game.id) {
             errors.report(format!("Couldn't clear the game: {err}"));
             return;
         }
@@ -44,9 +45,9 @@ pub fn clear_game() -> Html {
             <dialog ref={dialog} class="confirmation-content" aria-labelledby="clear-game-title">
                 // Either button submits the form, which closes the dialog.
                 <form method="dialog">
-                    <h3 id="clear-game-title">{ "Delete Game" }</h3>
+                    <h3 id="clear-game-title">{ "Clear Game" }</h3>
                     <p>
-                        { "Are you sure you want to delete this game? This action cannot be undone." }
+                        { format!("Clear every note in \u{201c}{}\u{201d}? This can't be undone.", game.name) }
                     </p>
                     <div class="confirmation-buttons">
                         <button class="cancel" value="cancel">{ "Cancel" }</button>

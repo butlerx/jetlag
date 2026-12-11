@@ -2,6 +2,7 @@ mod app;
 mod components;
 mod constants;
 mod edition;
+mod games;
 mod pages;
 mod settings;
 mod storage;

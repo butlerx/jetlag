@@ -1,0 +1,95 @@
+.game-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.game-picker-button {
+  background-color: var(--jetlag-secondary);
+  font-size: 0.9em;
+  text-transform: none;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.game-duration {
+  flex: 1;
+  max-width: 360px;
+
+  .item-row {
+    margin-bottom: 0;
+  }
+}
+
+.game-list {
+  list-style: none;
+  margin: 0 0 15px;
+  padding: 0;
+}
+
+.game-row {
+  align-items: center;
+  border-bottom: 1px solid var(--jetlag-light);
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.game-select {
+  background: none;
+  color: var(--jetlag-text);
+  flex: 1;
+  font-weight: 600;
+  padding: 8px 10px;
+  text-align: left;
+  text-transform: none;
+}
+
+.game-row.current .game-select {
+  background-color: rgba(var(--jetlag-primary-rgb), 0.12);
+  color: var(--jetlag-primary);
+}
+
+.game-delete {
+  background-color: var(--jetlag-secondary);
+  font-size: 0.75em;
+  padding: 6px 10px;
+}
+
+.game-delete.armed {
+  background-color: var(--jetlag-danger);
+}
+
+.new-game-form {
+  display: flex;
+  gap: 8px;
+
+  input {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    flex: 1;
+    font: inherit;
+    padding: 8px 10px;
+  }
+
+  button {
+    background-color: var(--jetlag-primary);
+  }
+}
+
+@media (max-width: 768px) {
+  .game-duration {
+    max-width: none;
+  }
+
+  .game-select,
+  .game-delete,
+  .new-game-form button {
+    width: auto;
+  }
+}

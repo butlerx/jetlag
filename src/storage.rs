@@ -1,7 +1,7 @@
 use implicit_clone::unsync::IString;
 use wasm_bindgen::{JsCast, JsValue};
 
-/// Prefix for game notes. "Clear Game" removes every key under it.
+/// Prefix for game notes. Each game's notes sit under `gameNotes.<game id>.`.
 const PREFIX: &str = "gameNotes.";
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -58,16 +58,38 @@ impl LocalStorage {
         Ok(Self::raw()?.set_item(key, value)?)
     }
 
-    /// Delete every game note. Keys outside the prefix are kept.
-    pub fn clear() -> Result<(), StorageError> {
-        let storage = Self::raw()?;
-        let len = storage.length()?;
-        let keys = (0..len)
+    /// Every stored key that starts with `prefix`.
+    fn keys_with_prefix(
+        storage: &web_sys::Storage,
+        prefix: &str,
+    ) -> Result<Vec<String>, StorageError> {
+        // Collect first: removing keys while indexing would skip some.
+        Ok((0..storage.length()?)
             .filter_map(|index| storage.key(index).ok().flatten())
-            .filter(|key| key.starts_with(PREFIX))
-            .collect::<Vec<_>>();
-        for key in &keys {
-            storage.remove_item(key)?;
+            .filter(|key| key.starts_with(prefix))
+            .collect())
+    }
+
+    /// Delete every note of one game. Other games and settings are kept.
+    pub fn clear_game(game_id: &str) -> Result<(), StorageError> {
+        let storage = Self::raw()?;
+        for key in Self::keys_with_prefix(&storage, &format!("{PREFIX}{game_id}."))? {
+            storage.remove_item(&key)?;
+        }
+        Ok(())
+    }
+
+    /// Move notes saved before multiple games existed, which have no game id
+    /// in their key, into the given game.
+    pub fn migrate_legacy_notes(game_id: &str) -> Result<(), StorageError> {
+        let storage = Self::raw()?;
+        for key in Self::keys_with_prefix(&storage, PREFIX)? {
+            let Some(value) = storage.get_item(&key)? else {
+                continue;
+            };
+            let rest = &key[PREFIX.len()..];
+            storage.set_item(&format!("{PREFIX}{game_id}.{rest}"), &value)?;
+            storage.remove_item(&key)?;
         }
         Ok(())
     }

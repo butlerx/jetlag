@@ -1,8 +1,9 @@
 use crate::{
     components::{
-        ClearButton, ErrorBanner, ErrorReporter, ExportButton, Header, Navbar, SettingsBar,
+        ClearButton, ErrorBanner, ErrorReporter, ExportButton, GameBar, Header, Navbar, SettingsBar,
     },
     edition::Edition,
+    games::{Games, GamesContext},
     pages::{Matching, Measuring, NotFound, Photographic, Radar, Tentacles, Thermo, Weather},
     settings::{Settings, SettingsContext},
 };
@@ -93,6 +94,7 @@ fn switch(routes: &Route, edition: Edition) -> Html {
 #[function_component(App)]
 pub fn app() -> Html {
     let settings = use_state(Settings::load);
+    let games = use_reducer(Games::load);
     let current_edition = settings.edition;
     let error = use_state(|| None::<IString>);
     let reporter = ErrorReporter::new(error.setter());
@@ -109,26 +111,37 @@ pub fn app() -> Html {
             }
         });
     }
+    {
+        let reporter = reporter.clone();
+        use_effect_with((*games).clone(), move |games| {
+            if let Err(err) = games.save() {
+                reporter.report(format!("Couldn't save your games: {err}"));
+            }
+        });
+    }
     html! {
         <ContextProvider<ErrorReporter> context={reporter}>
             <ContextProvider<SettingsContext> context={settings}>
-                <BrowserRouter>
-                    <main
-                        class={classes!((current_edition == Edition::Expert).then_some("expert"))}
-                    >
-                        <Header />
-                        if let Some(message) = (*error).clone() {
-                            <ErrorBanner {message} on_dismiss={dismiss_error} />
-                        }
-                        <Navbar/>
-                        <SettingsBar />
-                        <Switch<Route> render={move |routes| switch(&routes, current_edition)} />
-                        <div class="buttons">
-                            <ClearButton />
-                            <ExportButton />
-                        </div>
-                    </main>
-                </BrowserRouter>
+                <ContextProvider<GamesContext> context={games}>
+                    <BrowserRouter>
+                        <main
+                            class={classes!((current_edition == Edition::Expert).then_some("expert"))}
+                        >
+                            <Header />
+                            if let Some(message) = (*error).clone() {
+                                <ErrorBanner {message} on_dismiss={dismiss_error} />
+                            }
+                            <Navbar/>
+                            <SettingsBar />
+                            <GameBar />
+                            <Switch<Route> render={move |routes| switch(&routes, current_edition)} />
+                            <div class="buttons">
+                                <ClearButton />
+                                <ExportButton />
+                            </div>
+                        </main>
+                    </BrowserRouter>
+                </ContextProvider<GamesContext>>
             </ContextProvider<SettingsContext>>
         </ContextProvider<ErrorReporter>>
     }

@@ -1,6 +1,7 @@
 use crate::{
     components::{Cost, GameInfo, PersistentCheckbox, PersistentInput, PersistentInputCustomLabel},
     constants::{Category, Field, FieldKind, GameMode},
+    games::use_current_game,
     units::{Units, use_units},
 };
 use yew::prelude::*;
@@ -23,6 +24,7 @@ pub struct QuestionPageProps {
 #[function_component(QuestionPage)]
 pub fn question_page(props: &QuestionPageProps) -> Html {
     let units = use_units();
+    let game = use_current_game();
     let QuestionPageProps {
         mode,
         cost,
@@ -37,17 +39,17 @@ pub fn question_page(props: &QuestionPageProps) -> Html {
                 <GameInfo cost={cost.clone()} {time} />
             </div>
             <div class="game-question">{ children.clone() }</div>
-            { for mode.categories.iter().map(|cat| category(mode, cat, units, *category_colon)) }
+            { for mode.categories.iter().map(|cat| category(mode, &game.id, cat, units, *category_colon)) }
         </div>
     }
 }
 
-fn category(mode: &GameMode, cat: &Category, units: Units, colon: bool) -> Html {
+fn category(mode: &GameMode, game_id: &str, cat: &Category, units: Units, colon: bool) -> Html {
     let distance = cat.distance(units);
     let fields = cat
         .fields
         .iter()
-        .map(|field| render_field(mode, field, units));
+        .map(|field| render_field(mode, game_id, field, units));
     html! {
         <div class="category">
             <div class="category-title">
@@ -68,8 +70,8 @@ fn category(mode: &GameMode, cat: &Category, units: Units, colon: bool) -> Html 
     }
 }
 
-fn render_field(mode: &GameMode, field: &Field, units: Units) -> Html {
-    let id = mode.storage_key(field.id);
+fn render_field(mode: &GameMode, game_id: &str, field: &Field, units: Units) -> Html {
+    let id = mode.storage_key(game_id, field.id);
     let key = id.clone();
     let label = field.label(units);
     match field.kind {

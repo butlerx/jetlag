@@ -1,6 +1,7 @@
 mod clear_game;
 mod error_banner;
 mod export_game;
+mod game_bar;
 mod game_info;
 mod header;
 mod navbar;
@@ -13,6 +14,7 @@ mod settings_bar;
 pub use clear_game::ClearButton;
 pub use error_banner::{ErrorBanner, ErrorReporter, use_error_reporter};
 pub use export_game::ExportButton;
+pub use game_bar::GameBar;
 pub use game_info::{Cost, GameInfo};
 pub use header::Header;
 pub use navbar::Navbar;
