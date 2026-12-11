@@ -72,7 +72,7 @@ impl GameMode {
 }
 
 // Include the generated game modes from build.rs
-include!(concat!(env!("GAME_MODES_FILE")));
+include!(concat!(env!("OUT_DIR"), "/game_modes.rs"));
 
 /// Game modes that belong to the given edition, in book order.
 pub fn game_modes(edition: Edition) -> impl Iterator<Item = &'static GameMode> {
