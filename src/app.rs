@@ -35,17 +35,17 @@ pub enum Route {
 
 impl std::fmt::Display for Route {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let route = match self {
-            Route::Matching => "Matching".to_string(),
-            Route::Measuring => "Measuring".to_string(),
-            Route::Photographic => "Photographic".to_string(),
-            Route::Radar => "Radar".to_string(),
-            Route::Tentacles => "Tentacles".to_string(),
-            Route::Thermo => "Thermo".to_string(),
-            Route::Weather => "Weather".to_string(),
-            _ => "Not Found".to_string(),
-        };
-        write!(f, "{route}")
+        f.write_str(match self {
+            Route::Home => "Home",
+            Route::Matching => "Matching",
+            Route::Measuring => "Measuring",
+            Route::Photographic => "Photographic",
+            Route::Radar => "Radar",
+            Route::Tentacles => "Tentacles",
+            Route::Thermo => "Thermo",
+            Route::Weather => "Weather",
+            Route::NotFound => "Not Found",
+        })
     }
 }
 

@@ -35,10 +35,10 @@ impl Edition {
 
 impl fmt::Display for Edition {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Edition::Standard => write!(f, "Standard"),
-            Edition::Expert => write!(f, "Expert"),
-        }
+        f.write_str(match self {
+            Edition::Standard => "Standard",
+            Edition::Expert => "Expert",
+        })
     }
 }
 

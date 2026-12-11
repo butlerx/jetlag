@@ -7,7 +7,6 @@ pub fn error_page() -> Html {
     let navigator = use_navigator().expect("rendered outside a <BrowserRouter>");
 
     let go_home_button = {
-        let navigator = navigator.clone();
         let onclick = Callback::from(move |_| navigator.push(&Route::Home));
         html! { <button class="home-button" {onclick}>{ "Restart Your Journey" }</button> }
     };

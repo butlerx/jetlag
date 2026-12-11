@@ -34,10 +34,10 @@ impl Units {
 
 impl fmt::Display for Units {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Units::Imperial => write!(f, "Miles"),
-            Units::Metric => write!(f, "Kilometres"),
-        }
+        f.write_str(match self {
+            Units::Imperial => "Miles",
+            Units::Metric => "Kilometres",
+        })
     }
 }
 
