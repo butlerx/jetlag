@@ -65,6 +65,11 @@
 
 .active-tab {
   background-color: var(--jetlag-primary);
+  display: block;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  width: 100%;
   color: white;
   padding: 10px 15px;
   border-radius: 6px;

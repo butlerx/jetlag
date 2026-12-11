@@ -32,15 +32,20 @@ pub fn navbar() -> Html {
     }
     let toggle_mobile_menu = {
         let mobile_menu_open = mobile_menu_open.clone();
-        Callback::from(move |_| mobile_menu_open.set(!*mobile_menu_open))
+        Callback::from(move |_: MouseEvent| mobile_menu_open.set(!*mobile_menu_open))
     };
 
     html! {
         <div class="tabs-container">
             <div class="mobile-selector">
-                <div class="active-tab" onclick={toggle_mobile_menu}>
+                <button
+                    type="button"
+                    class="active-tab"
+                    aria-expanded={mobile_menu_open.to_string()}
+                    onclick={toggle_mobile_menu}
+                >
                     { format!("{active_route} ▼") }
-                </div>
+                </button>
                 if *mobile_menu_open {
                     <div class="mobile-menu">
                         { render_tab_options(tabs, &active_route, "tab-option") }

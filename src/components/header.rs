@@ -8,11 +8,9 @@ use yew_router::prelude::*;
 #[function_component(Header)]
 pub fn header() -> Html {
     let edition = use_edition();
-    let navigator = use_navigator().expect("rendered outside a <BrowserRouter>");
-    let onclick = Callback::from(move |_| navigator.push(&Route::Home));
     html! {
         <h1 class="header">
-            <div class="logo-container" {onclick}>
+            <Link<Route> classes="logo-container" to={Route::Home}>
                 <div class="main-logo">
                     <span class="logo-text">{ "jet" }</span>
                     <div class="logo-icon">
@@ -21,7 +19,7 @@ pub fn header() -> Html {
                     <span class="logo-text">{ "lag" }</span>
                 </div>
                 <div class="maps-label">{ "The Game - Hide + Seek" }</div>
-            </div>
+            </Link<Route>>
             <span class="subtitle">
                 { "Investigation Book" }
                 if edition == Edition::Expert {
