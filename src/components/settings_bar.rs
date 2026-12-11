@@ -1,4 +1,5 @@
 use crate::{
+    components::{use_error_reporter, ErrorReporter},
     edition::Edition,
     settings::{Settings, SettingsContext},
     storage::StorageError,
@@ -10,6 +11,7 @@ use yew::prelude::*;
 /// A segmented button group for one setting.
 fn toggle<T>(
     settings: &SettingsContext,
+    errors: &ErrorReporter,
     aria_label: &'static str,
     options: [T; 2],
     current: T,
@@ -21,10 +23,14 @@ where
 {
     let buttons = options.into_iter().map(|option| {
         let settings = settings.clone();
+        let errors = errors.clone();
         let active = current == option;
         let onclick = Callback::from(move |_: MouseEvent| {
             if let Err(err) = save(option) {
-                log::error!("failed to save {aria_label}: {err}");
+                errors.report(format!(
+                    "Couldn't save the {} setting: {err}",
+                    aria_label.to_lowercase()
+                ));
             }
             settings.set(apply(*settings, option));
         });
@@ -45,10 +51,12 @@ where
 #[function_component(SettingsBar)]
 pub fn settings_bar() -> Html {
     let settings = use_context::<SettingsContext>().expect("SettingsContext not provided");
+    let errors = use_error_reporter();
     html! {
         <div class="settings-row">
             { toggle(
                 &settings,
+                &errors,
                 "Game edition",
                 [Edition::Standard, Edition::Expert],
                 settings.edition,
@@ -57,6 +65,7 @@ pub fn settings_bar() -> Html {
             ) }
             { toggle(
                 &settings,
+                &errors,
                 "Distance units",
                 [Units::Imperial, Units::Metric],
                 settings.units,

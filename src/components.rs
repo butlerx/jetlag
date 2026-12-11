@@ -1,4 +1,5 @@
 mod clear_game;
+mod error_banner;
 mod export_game;
 mod game_info;
 mod header;
@@ -9,6 +10,7 @@ mod persistent_input_custom;
 mod settings_bar;
 
 pub use clear_game::ClearButton;
+pub use error_banner::{use_error_reporter, ErrorBanner, ErrorReporter};
 pub use export_game::ExportButton;
 pub use game_info::{Cost, GameInfo};
 pub use header::Header;

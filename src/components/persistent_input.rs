@@ -1,4 +1,4 @@
-use crate::storage::LocalStorage;
+use crate::{components::use_error_reporter, storage::LocalStorage};
 use implicit_clone::unsync::IString;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
@@ -19,17 +19,19 @@ pub fn persistent_input(props: &PersistentInputProps) -> Html {
         placeholder,
     } = props;
 
+    let errors = use_error_reporter();
     let initial_value = LocalStorage::get(id).unwrap_or_default();
     let value = use_state(|| initial_value);
 
     let oninput = {
         let value = value.clone();
         let storage_key = id.clone();
+        let errors = errors.clone();
         Callback::from(move |e: InputEvent| {
             let input = e.target_unchecked_into::<HtmlInputElement>();
             let new_value: IString = input.value().into();
             if let Err(err) = LocalStorage::set(&storage_key, &new_value) {
-                log::error!("failed to save {storage_key}: {err}");
+                errors.report(format!("Couldn't save your notes: {err}"));
             }
             value.set(new_value);
         })

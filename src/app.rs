@@ -1,9 +1,12 @@
 use crate::{
-    components::{ClearButton, ExportButton, Header, Navbar, SettingsBar},
+    components::{
+        ClearButton, ErrorBanner, ErrorReporter, ExportButton, Header, Navbar, SettingsBar,
+    },
     edition::Edition,
     pages::{Matching, Measuring, NotFound, Photographic, Radar, Tentacles, Thermo, Weather},
     settings::{Settings, SettingsContext},
 };
+use implicit_clone::unsync::IString;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
@@ -91,20 +94,33 @@ fn switch(routes: &Route, edition: Edition) -> Html {
 pub fn app() -> Html {
     let settings = use_state(Settings::load);
     let current_edition = settings.edition;
+    let error = use_state(|| None::<IString>);
+    let reporter = ErrorReporter::new(error.setter());
+    let dismiss_error = {
+        let error = error.setter();
+        Callback::from(move |()| error.set(None))
+    };
     html! {
-        <ContextProvider<SettingsContext> context={settings}>
-            <BrowserRouter>
-                <main class={classes!((current_edition == Edition::Expert).then_some("expert"))}>
-                    <Header />
-                    <Navbar />
-                    <SettingsBar />
-                    <Switch<Route> render={move |routes| switch(&routes, current_edition)} />
-                    <div class="buttons">
-                        <ClearButton />
-                        <ExportButton />
-                    </div>
-                </main>
-            </BrowserRouter>
-        </ContextProvider<SettingsContext>>
+        <ContextProvider<ErrorReporter> context={reporter}>
+            <ContextProvider<SettingsContext> context={settings}>
+                <BrowserRouter>
+                    <main
+                        class={classes!((current_edition == Edition::Expert).then_some("expert"))}
+                    >
+                        <Header />
+                        if let Some(message) = (*error).clone() {
+                            <ErrorBanner {message} on_dismiss={dismiss_error} />
+                        }
+                        <Navbar/>
+                        <SettingsBar />
+                        <Switch<Route> render={move |routes| switch(&routes, current_edition)} />
+                        <div class="buttons">
+                            <ClearButton />
+                            <ExportButton />
+                        </div>
+                    </main>
+                </BrowserRouter>
+            </ContextProvider<SettingsContext>>
+        </ContextProvider<ErrorReporter>>
     }
 }

@@ -1,4 +1,4 @@
-use crate::storage::LocalStorage;
+use crate::{components::use_error_reporter, storage::LocalStorage};
 use implicit_clone::unsync::IString;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
@@ -20,17 +20,19 @@ pub fn persistent_input_custom_label(props: &PersistentInputCustomLabelProps) ->
         placeholder,
     } = props;
 
+    let errors = use_error_reporter();
     let initial_value = LocalStorage::get(id).unwrap_or_default();
     let value = use_state(|| initial_value);
 
     let on_value_input = {
         let value = value.clone();
         let storage_key = id.clone();
+        let errors = errors.clone();
         Callback::from(move |e: InputEvent| {
             let input = e.target_unchecked_into::<HtmlInputElement>();
             let new_value: IString = input.value().into();
             if let Err(err) = LocalStorage::set(&storage_key, &new_value) {
-                log::error!("failed to save {storage_key}: {err}");
+                errors.report(format!("Couldn't save your notes: {err}"));
             }
             value.set(new_value);
         })
@@ -42,11 +44,12 @@ pub fn persistent_input_custom_label(props: &PersistentInputCustomLabelProps) ->
     let on_label_input = {
         let label_value = label_value.clone();
         let label_storage_key = label_storage_key.clone();
+        let errors = errors.clone();
         Callback::from(move |e: InputEvent| {
             let input = e.target_unchecked_into::<HtmlInputElement>();
             let new_value: IString = input.value().into();
             if let Err(err) = LocalStorage::set(&label_storage_key, &new_value) {
-                log::error!("failed to save {label_storage_key}: {err}");
+                errors.report(format!("Couldn't save your notes: {err}"));
             }
             label_value.set(new_value);
         })

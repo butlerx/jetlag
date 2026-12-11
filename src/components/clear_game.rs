@@ -1,4 +1,4 @@
-use crate::storage::LocalStorage;
+use crate::{components::use_error_reporter, storage::LocalStorage};
 use wasm_bindgen::JsValue;
 use web_sys::window;
 use yew::prelude::*;
@@ -6,6 +6,7 @@ use yew::prelude::*;
 #[function_component(ClearButton)]
 pub fn clear_game() -> Html {
     let show_modal = use_state(|| false);
+    let errors = use_error_reporter();
 
     let open_modal = {
         let show_modal = show_modal.clone();
@@ -16,13 +17,13 @@ pub fn clear_game() -> Html {
         let show_modal = show_modal.clone();
         Callback::from(move |_| {
             if let Err(err) = LocalStorage::clear() {
-                log::error!("failed to clear game: {err}");
+                errors.report(format!("Couldn't clear the game: {err}"));
             }
             if let Err(err) = window()
                 .ok_or_else(|| JsValue::from_str("no global `window` exists"))
                 .and_then(|w| w.location().reload())
             {
-                log::error!("failed to reload after clearing game: {err:?}");
+                errors.report(format!("Game cleared, but the page didn't reload: {err:?}"));
             }
             show_modal.set(false);
         })

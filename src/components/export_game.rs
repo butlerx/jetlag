@@ -1,4 +1,5 @@
 use crate::{
+    components::use_error_reporter,
     constants::{game_modes, Field, GameMode},
     edition::use_edition,
     storage::LocalStorage,
@@ -10,6 +11,7 @@ use yew::prelude::*;
 #[function_component(ExportButton)]
 pub fn export_game() -> Html {
     let edition = use_edition();
+    let errors = use_error_reporter();
     let onclick = {
         Callback::from(move |_| {
             let notes = game_modes(edition)
@@ -17,7 +19,7 @@ pub fn export_game() -> Html {
                 .collect::<Vec<_>>()
                 .join("\n\n");
             if let Err(err) = download_markdown(&notes, "game-data.md") {
-                log::error!("failed to export game data: {err:?}");
+                errors.report(format!("Couldn't export the game: {err:?}"));
             }
         })
     };

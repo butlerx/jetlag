@@ -1,4 +1,4 @@
-use crate::storage::LocalStorage;
+use crate::{components::use_error_reporter, storage::LocalStorage};
 use implicit_clone::unsync::IString;
 use yew::prelude::*;
 
@@ -11,6 +11,7 @@ pub struct PersistentCheckboxProps {
 
 #[function_component(PersistentCheckbox)]
 pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
+    let errors = use_error_reporter();
     let initial_checked = LocalStorage::get(&props.id).is_some_and(|val| val == "true");
 
     let checked = use_state(|| initial_checked);
@@ -18,10 +19,11 @@ pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
     let onclick = {
         let checked = checked.clone();
         let storage_key = props.id.clone();
+        let errors = errors.clone();
         Callback::from(move |_: MouseEvent| {
             let new_value = !*checked;
             if let Err(err) = LocalStorage::set(&storage_key, &new_value.to_string()) {
-                log::error!("failed to save {storage_key}: {err}");
+                errors.report(format!("Couldn't save your notes: {err}"));
             }
             checked.set(new_value);
         })

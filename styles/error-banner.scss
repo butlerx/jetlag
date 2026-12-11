@@ -1,0 +1,21 @@
+.error-banner {
+  align-items: center;
+  background-color: var(--jetlag-danger);
+  border-radius: 6px;
+  color: white;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  padding: 10px 15px;
+
+  button {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.4em;
+    line-height: 1;
+    padding: 0 4px;
+  }
+}
