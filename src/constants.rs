@@ -11,7 +11,7 @@ pub enum FieldKind {
     Checkbox,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Field {
     pub id: &'static str,
     pub kind: FieldKind,
@@ -39,7 +39,7 @@ impl Field {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Category {
     pub title: &'static str,
     pub distance: Option<&'static str>,
@@ -57,7 +57,7 @@ impl Category {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct GameMode {
     pub title: &'static str,
     pub expert: bool,

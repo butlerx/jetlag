@@ -7,6 +7,7 @@ mod navbar;
 mod persistent_checkbox;
 mod persistent_input;
 mod persistent_input_custom;
+mod question_page;
 mod settings_bar;
 
 pub use clear_game::ClearButton;
@@ -18,4 +19,5 @@ pub use navbar::Navbar;
 pub use persistent_checkbox::PersistentCheckbox;
 pub use persistent_input::PersistentInput;
 pub use persistent_input_custom::PersistentInputCustomLabel;
+pub use question_page::QuestionPage;
 pub use settings_bar::SettingsBar;

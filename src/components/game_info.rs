@@ -1,4 +1,3 @@
-use implicit_clone::unsync::IString;
 use yew::prelude::*;
 
 /// What a question costs the hider. Expert questions cost more when the
@@ -12,7 +11,7 @@ pub enum Cost {
 #[derive(Properties, PartialEq)]
 pub struct GameInfoProps {
     pub cost: Cost,
-    pub time: Vec<IString>,
+    pub time: &'static [&'static str],
 }
 
 #[function_component(GameInfo)]
