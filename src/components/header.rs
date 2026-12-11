@@ -9,7 +9,7 @@ use yew_router::prelude::*;
 pub fn header() -> Html {
     let edition = use_edition();
     html! {
-        <h1 class="header">
+        <header class="header">
             <Link<Route> classes="logo-container" to={Route::Home}>
                 <div class="main-logo">
                     <span class="logo-text">{ "jet" }</span>
@@ -20,12 +20,12 @@ pub fn header() -> Html {
                 </div>
                 <div class="maps-label">{ "The Game - Hide + Seek" }</div>
             </Link<Route>>
-            <span class="subtitle">
+            <h1 class="subtitle">
                 { "Investigation Book" }
                 if edition == Edition::Expert {
                     <span class="expert-badge">{ "Expert Mode" }</span>
                 }
-            </span>
-        </h1>
+            </h1>
+        </header>
     }
 }

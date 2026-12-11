@@ -13,7 +13,7 @@ pub fn error_page() -> Html {
 
     html! {
         <div class="error-page">
-            <h1>{ "404: Time Zone Not Found" }</h1>
+            <h2>{ "404: Time Zone Not Found" }</h2>
             <p>{ "Oops! It seems you've stumbled into a temporal anomaly." }</p>
             <div class="error-animation">
                 <div class="clock">{ "🕰️" }</div>
