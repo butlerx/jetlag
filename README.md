@@ -21,7 +21,10 @@ home edition!
 - 🃏 **Standard & Expert Editions** - Switch between the standard and expert
   investigation books. Each edition keeps its own notes
 - 📏 **Miles or Kilometres** - Distances and labels follow the unit you pick
-- 📤 **Export Your Case File** - Download every note as a Markdown file
+- 🗂️ **Multiple Games** - Keep a separate notebook for every game, each with
+  its own name and duration, and switch between them from the game bar
+- 📤 **Export Your Case File** - Download the open game's notes as a Markdown
+  file
 
 ## 🎮 Ready to Start Your Investigation?
 
@@ -123,8 +126,9 @@ description  = "Shown under the label"  # optional, used by checklist fields
 custom_label = false         # true adds an input where players name the field
 ```
 
-Saved notes are keyed by the mode's `title` and the field's `id`. Renaming
-either after release orphans what players have already written.
+Saved notes are keyed as `gameNotes.<game id>.<title>.<id>`, with `expert.`
+before the title for expert modes. Renaming a mode's `title` or a field's `id`
+after release orphans what players have already written.
 
 The build fails if two modes would get the same accessor name, or if a
 checklist field also sets `custom_label`.
@@ -134,8 +138,9 @@ checklist field also sets `custom_label`.
 | Path | What's there |
 | --- | --- |
 | `src/app.rs` | Routes, which tabs each edition shows, and app-wide state |
+| `src/games.rs` | The saved games, the open game, and moving old notes into "Game 1" |
 | `src/pages/` | One small file per question page, each built on `QuestionPage` |
-| `src/components/` | Shared pieces: `QuestionPage`, the persistent inputs, the error banner, export and clear |
+| `src/components/` | Shared pieces: `QuestionPage`, the game bar, the persistent inputs, the error banner, export and clear |
 | `src/storage.rs` | The only code that touches `localStorage` |
 | `styles/` | SCSS, one file per component |
 
