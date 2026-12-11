@@ -12,9 +12,8 @@ pub struct PersistentCheckboxProps {
 #[function_component(PersistentCheckbox)]
 pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
     let errors = use_error_reporter();
-    let initial_checked = LocalStorage::get(&props.id).is_some_and(|val| val == "true");
-
-    let checked = use_state(|| initial_checked);
+    // Read storage once, on first render.
+    let checked = use_state(|| LocalStorage::get(&props.id).is_some_and(|val| val == "true"));
 
     let onclick = {
         let checked = checked.clone();
@@ -29,7 +28,7 @@ pub fn persistent_checkbox(props: &PersistentCheckboxProps) -> Html {
         })
     };
 
-    let container_classes = classes!("toggle", checked.then(|| "checked"));
+    let container_classes = classes!("toggle", checked.then_some("checked"));
 
     html! {
         <button class={container_classes} {onclick} aria-pressed={(*checked).to_string()}>

@@ -21,8 +21,9 @@ pub fn persistent_input_custom_label(props: &PersistentInputCustomLabelProps) ->
     } = props;
 
     let errors = use_error_reporter();
-    let initial_value = LocalStorage::get(id).unwrap_or_default();
-    let value = use_state(|| initial_value);
+    // Read storage once, on first render. A different `id` needs a new
+    // `key` so the component remounts.
+    let value = use_state(|| LocalStorage::get(id).unwrap_or_default());
 
     let on_value_input = {
         let value = value.clone();
@@ -39,8 +40,7 @@ pub fn persistent_input_custom_label(props: &PersistentInputCustomLabelProps) ->
     };
 
     let label_storage_key = format!("{id}.label");
-    let initial_label_value = LocalStorage::get(&label_storage_key).unwrap_or_default();
-    let label_value = use_state(|| initial_label_value);
+    let label_value = use_state(|| LocalStorage::get(&label_storage_key).unwrap_or_default());
     let on_label_input = {
         let label_value = label_value.clone();
         let label_storage_key = label_storage_key.clone();

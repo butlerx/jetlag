@@ -20,8 +20,9 @@ pub fn persistent_input(props: &PersistentInputProps) -> Html {
     } = props;
 
     let errors = use_error_reporter();
-    let initial_value = LocalStorage::get(id).unwrap_or_default();
-    let value = use_state(|| initial_value);
+    // Read storage once, on first render. A different `id` needs a new
+    // `key` so the component remounts.
+    let value = use_state(|| LocalStorage::get(id).unwrap_or_default());
 
     let oninput = {
         let value = value.clone();
