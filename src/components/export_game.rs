@@ -5,9 +5,13 @@ use crate::{
     storage::LocalStorage,
     units::{use_units, Units},
 };
+use std::time::Duration;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{window, Blob, HtmlAnchorElement, Url};
-use yew::prelude::*;
+use yew::{
+    platform::{spawn_local, time::sleep},
+    prelude::*,
+};
 
 #[function_component(ExportButton)]
 pub fn export_game() -> Html {
@@ -129,5 +133,13 @@ fn download_markdown(content: &str, filename: &str) -> Result<(), JsValue> {
     body.append_child(&a)?;
     a.click();
     body.remove_child(&a)?;
-    Url::revoke_object_url(&url)
+    // Revoking straight after click() can cancel the download in some
+    // browsers, so give the download a moment to start.
+    spawn_local(async move {
+        sleep(Duration::from_secs(1)).await;
+        if let Err(err) = Url::revoke_object_url(&url) {
+            log::warn!("failed to revoke export URL: {err:?}");
+        }
+    });
+    Ok(())
 }
