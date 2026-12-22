@@ -173,6 +173,17 @@ genius!
 ⚠️ **Warning:** Clear your browser data = lose your notes! Different
 browser/device = fresh start! (Just like a real undercover operation!)
 
+## 🤝 Community Tools
+
+Other fan-made tools to level up your home game:
+
+- 📍 **[Near](https://near-hide-and-seek.com)** by James Tumino - A mobile
+  companion app with shared rooms, map shading, and radar and thermometer
+  questions. Get it for
+  [iOS](https://apps.apple.com/us/app/hide-seek-for-jet-lag-near/id6799233085)
+  or
+  [Android](https://play.google.com/store/apps/details?id=com.jamestumino.near)
+
 ## 🏆 Credits & High-Fives
 
 🎬 **Massive Respect** to the Jet Lag: The Game creators for creating the game
