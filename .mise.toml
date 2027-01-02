@@ -1,9 +1,10 @@
 min_version = "2026.9.12"
 
 [tools]
-rust                     = { version = "stable", profile = "default", components = "rust-analyzer", targets = "wasm32-unknown-unknown" }
+rust                     = { version = "stable", profile = "default", components = "rust-analyzer", targets = "wasm32-unknown-unknown", mr_boxington = true }
+mr-boxington             = "latest"
 prek                     = "latest"
-shellcheck               = "latest"                                                                                                       # used by actionlint
+shellcheck               = "latest"                                                                                                                            # used by actionlint
 tombi                    = "1.11.2"
 zizmor                   = "latest"
 "cargo:cargo-binstall"   = "latest"

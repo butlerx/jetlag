@@ -27,6 +27,48 @@ version = "0.6.3"
 backend = "cargo:yew-fmt"
 specifiers = ["latest"]
 
+[[tools.mr-boxington]]
+version = "2.7.1"
+backend = "packslip:github.com/jdx/mr-boxington"
+specifiers = ["latest"]
+unsupported_platforms = ["macos-x64"]
+
+[tools.mr-boxington."platforms.linux-arm64"]
+checksum = "sha256:f9c8f7d5ff6e4e42dfff70bbbf4682e96df50f052b9a043e6509524c477eb5a5"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.7.1/mbx-aarch64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.linux-arm64-musl"]
+checksum = "sha256:5edbd0d0b2371023d10d4ae76775eb5a39b71433a79822a18bf94dbc89ff7a40"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.7.1/mbx-aarch64-unknown-linux-musl.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.linux-x64"]
+checksum = "sha256:9449f751337574165d57aed7d7934ce859d1e5425232c3672f35a84a0cf6009f"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.7.1/mbx-x86_64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.linux-x64-musl"]
+checksum = "sha256:c92c574c788a48c0d7322b94f1e2379d1d8ea47b58b5dfc6eab4a92b24cd0521"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.7.1/mbx-x86_64-unknown-linux-musl.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.macos-arm64"]
+checksum = "sha256:417a77cbc04ad9f10eb24821d1a8f0dce092b093880c4b792d82a4248575b460"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.7.1/mbx-aarch64-apple-darwin.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.windows-x64"]
+checksum = "sha256:0c170cf13ea80208bd209e47c514e695d0ec537db2e3c0098bb1bac8abd7cf38"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.7.1/mbx-x86_64-pc-windows-msvc.zip"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
 [[tools.prek]]
 version = "0.6.1"
 backend = "aqua:j178/prek"
